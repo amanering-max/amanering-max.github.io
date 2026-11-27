@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalog</title><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#0b8043">
+<style>body{font:16px system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f7f9;color:#1f2937;text-align:center}
+a,button{display:inline-block;margin:6px;padding:12px 22px;border-radius:12px;border:0;background:#0b8043;color:#fff;font-size:16px;text-decoration:none}</style></head>
+<body><div><img src="/icon-192.png" width="96" height="96" alt=""><h1>Catalog</h1>
+<p id="msg">In Chrome: tap &#8942; &gt; Add to home screen &gt; Install.</p>
+<button id="inst" hidden>Install</button><a href="https://script.google.com/macros/s/AKfycbzBwzYzt2TbGtKwoaBCItlP6b2xa30M2qD7_htKurM/dev">Open</a></div>
+<script>
+var U='https://script.google.com/macros/s/AKfycbzBwzYzt2TbGtKwoaBCItlP6b2xa30M2qD7_htKurM/dev';
+if(new URLSearchParams(location.search).has('app')||matchMedia('(display-mode: standalone)').matches)location.replace(U);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+var ev;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;inst.hidden=false;});
+inst.onclick=function(){if(ev){ev.prompt();ev=null;inst.hidden=true;}};
+addEventListener('appinstalled',function(){msg.textContent='Installed. Open Catalog from your home screen.';});
+</script></body></html>
