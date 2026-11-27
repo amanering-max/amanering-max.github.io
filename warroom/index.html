@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War Room · PoE2 Build Optimizer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #040814; --bg1: #07102a; --bg2: #0b1838;
+  --inset: rgba(3, 8, 20, .46); --inset2: rgba(4, 10, 24, .7);
+  --line: rgba(130, 190, 255, .10); --line2: rgba(130, 200, 255, .19); --line3: rgba(46, 230, 255, .45);
+  --text: #e7f0ff; --muted: #93a5c3; --dim: #63749a;
+  --cyan: #2ee6ff; --cyan2: #9cf5ff; --cyan-glow: rgba(46, 230, 255, .35);
+  --amber: #ffb547; --amber2: #ffd592; --amber-glow: rgba(255, 181, 71, .32);
+  --green: #3ff2a2; --red: #ff5c6e; --life: #ff5f7e; --unique: #ec8d3f;
+  --head: "Rajdhani", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: radial-gradient(1200px 700px at 15% -10%, #10245a 0%, transparent 60%), radial-gradient(900px 600px at 110% 110%, #2a1a05 0%, transparent 55%), var(--bg0);
+  color: var(--text); font: 13px/1.35 var(--body); overflow: hidden; }
+header { display: flex; align-items: center; gap: 18px; padding: 10px 18px; border-bottom: 1px solid var(--line2);
+  background: linear-gradient(180deg, rgba(11, 24, 56, .9), rgba(4, 8, 20, .6)); }
+.sigil { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--amber); box-shadow: 0 0 16px var(--amber-glow), inset 0 0 10px var(--amber-glow);
+  display: grid; place-items: center; font: 700 18px var(--head); color: var(--amber2); }
+h1 { margin: 0; font: 700 22px var(--head); letter-spacing: .06em; text-transform: uppercase; color: var(--amber2); text-shadow: 0 0 12px var(--amber-glow); }
+.sub { color: var(--muted); font: 600 14px var(--head); letter-spacing: .04em; }
+.bars { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+.bar { width: 210px; }
+.bar .lbl { font: 600 12px var(--head); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; display: flex; justify-content: space-between; }
+.bar .track { height: 7px; border-radius: 4px; background: var(--inset2); border: 1px solid var(--line2); overflow: hidden; }
+.bar .fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan2)); box-shadow: 0 0 10px var(--cyan-glow); transition: width .6s; }
+.bar.gold .fill { background: linear-gradient(90deg, #b77a1b, var(--amber)); box-shadow: 0 0 10px var(--amber-glow); }
+.clock { font: 700 20px var(--head); color: var(--cyan2); min-width: 92px; text-align: right; }
+main { display: grid; grid-template-columns: 1fr 420px; gap: 12px; padding: 12px; height: calc(100% - 92px); }
+#workers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; align-content: start; overflow: auto; }
+.w { position: relative; display: grid; grid-template-columns: 112px 1fr; gap: 8px; padding: 9px; border-radius: 12px; background: linear-gradient(160deg, rgba(14, 30, 70, .75), rgba(5, 10, 26, .85));
+  border: 1px solid var(--line2); min-height: 150px; }
+.w.idle { opacity: .45; }
+.w.thorough { border-color: rgba(255, 181, 71, .45); box-shadow: 0 0 0 1px rgba(255, 181, 71, .12) inset; }
+.w.stale { border-color: var(--red); box-shadow: 0 0 14px rgba(255, 92, 110, .25); }
+.w canvas { width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, #0c1a3c 0%, #050b1c 70%); border: 1px solid var(--line2); }
+.w .top { display: flex; gap: 7px; align-items: center; min-width: 0; }
+.w .icon { width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--amber); background: #120c03 center/cover no-repeat; flex: none; box-shadow: 0 0 8px var(--amber-glow); }
+.w .nm { font: 700 16px var(--head); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w .asc { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { font: 700 10px var(--head); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line3); color: var(--cyan2); flex: none; }
+.badge.gold { border-color: var(--amber); color: var(--amber2); }
+.w .phase { color: var(--amber2); font: 700 14px var(--head); letter-spacing: .02em; margin: 5px 0 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w .step { color: var(--cyan2); font: 500 11.5px var(--mono); margin: 0 0 3px; height: 30px; overflow: hidden; opacity: .9; }
+.w .info { min-width: 0; overflow: hidden; }
+.w .nums { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 6px; font: 600 12px var(--head); color: var(--muted); }
+.w .nums span { display: flex; flex-direction: column; line-height: 1.15; }
+.w .nums b { color: var(--text); font-weight: 700; font-size: 13px; }
+.w svg.spark { width: 100%; height: 34px; display: block; margin-top: 4px; }
+
+.w .warn { color: var(--red); font: 700 11px var(--head); letter-spacing: .04em; margin-top: 2px; }
+aside { display: grid; grid-template-rows: auto minmax(200px, 1fr) auto auto; gap: 10px; min-height: 0; }
+.card { border-radius: 12px; border: 1px solid var(--line2); background: linear-gradient(170deg, rgba(14, 30, 70, .7), rgba(5, 10, 26, .85)); padding: 10px 12px; min-height: 0; overflow: hidden; }
+.card h2 { margin: 0 0 6px; font: 700 15px var(--head); letter-spacing: .08em; text-transform: uppercase; color: var(--amber2); }
+.lb { width: 100%; border-collapse: collapse; }
+.lb td { padding: 3px 4px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.lb td.r { text-align: right; font: 600 13px var(--head); }
+.lb .rank { font: 700 15px var(--head); color: var(--amber); width: 22px; }
+.lb .ic { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(255, 181, 71, .5); background: #120c03 center/cover no-repeat; display: inline-block; vertical-align: middle; }
+.lb .sk { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.lb tr.first td { color: var(--amber2); }
+.lb .q { color: var(--dim); font-size: 11px; }
+#chart { width: 100%; height: 100%; min-height: 240px; display: block; }
+.flavor { color: var(--dim); font-style: italic; font-size: 12px; text-align: center; padding: 2px 0 0; }
+.feed { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+.feed li { padding: 3px 0; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: drop .5s ease-out; }
+.feed li .t { color: var(--dim); font: 600 11px var(--head); margin-right: 6px; }
+.feed li.gold { color: var(--amber2); } .feed li.cyan { color: var(--cyan2); } .feed li.red { color: var(--red); }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.w.newbest { animation: glow 1.6s ease-out; }
+@keyframes glow { 0% { box-shadow: 0 0 0 1px var(--amber), 0 0 26px var(--amber-glow); } 100% { box-shadow: none; } }
+.empty { color: var(--dim); padding: 30px; text-align: center; font: 600 16px var(--head); letter-spacing: .05em; }
+
+/* Phone layout (26 Nov): one column, the page scrolls, nothing wider than the screen */
+@media (max-width: 700px) {
+  html, body { height: auto !important; overflow: auto !important; }
+  header { flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px; }
+  .bars { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 8px; }
+  .bar { width: 100%; }
+  .clock { font-size: 16px; min-width: 0; }
+  main { display: block; height: auto; padding: 8px; }
+  main > * { margin-bottom: 10px; }
+  #workers { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+  .w { grid-template-columns: 76px minmax(0, 1fr); padding: 8px; }
+  .w canvas { width: 76px; height: 76px; }
+  .w .nm { font-size: 15px; }
+  .w .nums { grid-template-columns: repeat(3, auto); row-gap: 4px; }
+  aside { display: flex; flex-direction: column; gap: 10px; }
+  .card { overflow-x: auto; }
+  #chart { height: 220px; min-height: 200px; }
+  .lb .sk { max-width: 120px; }
+  .feed li { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="sigil">✦</div>
+  <div>
+    <h1>War Room</h1>
+    <div class="sub" id="job">Waiting for a search…</div>
+  </div>
+  <div class="bars">
+    <div class="bar"><div class="lbl"><span>Quick pass</span><span id="qa">–</span></div><div class="track"><div class="fill" id="fa" style="width:0"></div></div></div>
+    <div class="bar gold"><div class="lbl"><span>Thorough pass</span><span id="qb">–</span></div><div class="track"><div class="fill" id="fb" style="width:0"></div></div></div>
+    <div class="bar"><div class="lbl"><span>Memory in use</span><span id="mem">–</span></div><div class="track"><div class="fill" id="fm" style="width:0"></div></div></div>
+    <div><div class="clock" id="clock">0:00</div><div class="sub" style="text-align:right;font-size:11px">elapsed</div></div>
+  </div>
+</header>
+<main>
+  <section id="workers"><div class="empty">No build is running. This view fills in by itself when a search starts.</div></section>
+  <aside>
+    <div class="card"><h2>Leaderboard</h2><table class="lb" id="lb"></table></div>
+    <div class="card" style="display:flex;flex-direction:column"><h2>Quick pass vs thorough</h2><svg id="chart"></svg></div>
+    <div class="card"><h2>Chronicle</h2><ul class="feed" id="feed"><li class="cyan"><span class="t">—</span>Waiting for the first deeds…</li></ul></div>
+    <div class="flavor" id="flavor"></div>
+  </aside>
+</main>
+<script>
+/* Read-only: this page only reads /api/live and /api/tree-layout. Closing it changes nothing in the search. */
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const short = n => n == null ? "–" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "k" : Math.round(n) + "";
+  const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`; };
+  const FLAVOR = ["The exile weighs every passive twice before taking it.", "Somewhere a gem levels. Somewhere a support is swapped.",
+    "No node is allocated on faith here: every one is tested.", "Shake the tree, and see what falls into place.",
+    "The ladder sets the floor. The search decides the rest.", "A build that stops improving is a build that has found its peak.",
+    "Every worker, one question: what kills fastest and dies least?", "The atlas is patient. So is the thorough pass."];
+  let layout = null, bounds = null, base = null, iconCache = {}, started = null, lastData = null;
+
+  async function loadLayout() {
+    try {
+      layout = await (await fetch("https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/tree-layout.json")).json();
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const [, x, y] of layout) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+      bounds = { x0, y0, x1, y1 };
+      base = document.createElement("canvas"); base.width = base.height = 224;
+      const g = base.getContext("2d");
+      for (const [, x, y, t] of layout) { const [px, py] = proj(x, y, 224); g.fillStyle = t > 1 ? "rgba(147,165,195,.45)" : "rgba(99,116,154,.28)"; g.fillRect(px, py, t > 1 ? 2 : 1.2, t > 1 ? 2 : 1.2); }
+    } catch (e) { layout = []; }
+  }
+  function proj(x, y, size) {
+    const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0, s = (size - 12) / Math.max(w, h);
+    return [6 + (x - bounds.x0) * s + (size - 12 - w * s) / 2, 6 + (y - bounds.y0) * s + (size - 12 - h * s) / 2];
+  }
+  const pos = {};
+  function nodePos(id) { if (!pos.ready && layout) { for (const [i, x, y] of layout) pos[i] = [x, y]; pos.ready = true; } return pos[id]; }
+  const trails = {};   // the last passives each worker tried (they fade out)
+  function drawTree(cv, nodes, tried, key) {
+    const g = cv.getContext("2d"); cv.width = cv.height = 224;
+    if (!layout || !layout.length) return;
+    g.drawImage(base, 0, 0);
+    g.fillStyle = "#ffb547"; g.shadowColor = "rgba(255,181,71,.8)"; g.shadowBlur = 4;
+    for (const id of nodes || []) { const p = nodePos(id); if (p) { const [px, py] = proj(p[0], p[1], 224); g.fillRect(px - 1.2, py - 1.2, 2.6, 2.6); } }
+    const tr = trails[key] = trails[key] || [];
+    if (tried != null && tr[tr.length - 1] !== tried) { tr.push(tried); if (tr.length > 10) tr.shift(); }
+    tr.forEach((id, i) => {
+      const t = nodePos(id); if (!t) return;
+      const [px, py] = proj(t[0], t[1], 224), last = i === tr.length - 1, a = (i + 1) / tr.length;
+      g.shadowColor = "rgba(46,230,255,1)"; g.shadowBlur = last ? 12 : 4; g.fillStyle = `rgba(156,245,255,${last ? 1 : 0.15 + 0.5 * a})`;
+      g.beginPath(); g.arc(px, py, last ? 4.5 : 2.2, 0, 7); g.fill();
+    });
+  }
+  function spark(hist) {
+    if (!hist || hist.length < 2) return '<svg class="spark"></svg>';
+    const ys = hist.map(h => h[1]), xs = hist.map(h => h[0]);
+    const lo = Math.min(...ys), hi = Math.max(...ys), t0 = xs[0], t1 = xs[xs.length - 1] || t0 + 1;
+    const pts = hist.map(([t, s]) => `${((t - t0) / Math.max(1, t1 - t0) * 296 + 2).toFixed(1)},${(32 - (s - lo) / Math.max(1e-6, hi - lo) * 28).toFixed(1)}`).join(" ");
+    return `<svg class="spark" viewBox="0 0 300 34" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#2ee6ff" stroke-width="1.6"/></svg>`;
+  }
+  function phaseText(w) {
+    if (!w.label) return "Waiting for a build";
+    const p = (w.phase || w.progress || "Starting…").replace(/^Thorough search: /, "").replace(/ \(score [0-9.\-]+\)$/, "")
+      .replace(/^shake-up (\d+) \((\d+) kept, (\d+) of (\d+) misses in a row\)/, "shake-up $1 · $2 kept · $3/$4 misses");
+    return p.charAt(0).toUpperCase() + p.slice(1);
+  }
+  const lastBest = {}, lastKey = {};
+  let seenB = null, lastLeader = null;
+  function event(text, cls) {
+    const ul = $("feed");
+    if (ul.children.length === 1 && ul.children[0].textContent.includes("Waiting")) ul.innerHTML = "";
+    const li = document.createElement("li");
+    li.className = cls || "";
+    const now = new Date();
+    li.innerHTML = `<span class="t">${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}</span>${esc(text)}`;
+    ul.insertBefore(li, ul.firstChild);
+    while (ul.children.length > 9) ul.removeChild(ul.lastChild);
+  }
+  function chronicle(d) {
+    // finished thorough builds and changes at the top, worked out from what the page saw last time
+    const pts = d.chart || [];
+    const names = new Set(pts.map(p => p[2]));
+    if (seenB === null) { seenB = names; }
+    else {
+      for (const [a, b, name] of pts) {
+        if (!seenB.has(name)) event(`${name} finished the thorough pass: ${a.toFixed(3)} → ${b.toFixed(3)} (${b >= a ? "+" : ""}${(b - a).toFixed(3)})`, b - a > 0.5 ? "gold" : "");
+      }
+      seenB = names;
+    }
+    const lead = (d.leaderboard || [])[0];
+    if (lead) {
+      const name = lead.skill;
+      if (lastLeader && lastLeader !== name) event(`⚔ ${name} takes the lead from ${lastLeader}`, "gold");
+      lastLeader = name;
+    }
+  }
+  function render(d) {
+    lastData = d;
+    chronicle(d);
+    started = d.started;
+    $("job").textContent = d.label ? `${d.label} · ${d.stage || ""}` : "Waiting for a search…";
+    $("qa").textContent = d.totalA ? `${d.doneA} / ${d.totalA}` : "–"; $("fa").style.width = d.totalA ? (100 * d.doneA / d.totalA) + "%" : "0";
+    $("qb").textContent = d.totalB ? `${d.doneB} / ${d.totalB}` : "–"; $("fb").style.width = d.totalB ? (100 * d.doneB / d.totalB) + "%" : "0";
+    const m = d.memory || {};
+    if (m.totalMB) {
+      const used = m.totalMB - m.freeMB;
+      $("mem").textContent = `${(used / 1024).toFixed(1)} / ${(m.totalMB / 1024).toFixed(0)} GB${m.hold ? " · holding new builds" : ""}`;
+      $("fm").style.width = (100 * used / m.totalMB) + "%";
+      $("fm").style.background = m.hold || used / m.totalMB > 0.85 ? "linear-gradient(90deg, #b3263a, #ff5c6e)" : "";
+    }
+    const ws = $("workers");
+    const busy = (d.workers || []);
+    if (!busy.length) { ws.innerHTML = '<div class="empty">No build is running. This view fills in by itself when a search starts.</div>'; }
+    else {
+      if (ws.children.length !== busy.length || ws.querySelector(".empty")) {
+        ws.innerHTML = busy.map(w => `<div class="w" id="w${w.idx}"><canvas></canvas><div class="info"></div></div>`).join("");
+      }
+      busy.forEach((w, i) => {
+        const el = ws.children[i]; if (!el) return;
+        const thorough = w.stage === "B";
+        // stuck: no word from the build for 10 minutes; or a thorough build whose best score hasn't risen in 45
+        const quietMin = w.lastMsg ? (d.now - w.lastMsg) / 60 : 0;
+        const flatMin = w.lastMove ? (d.now - w.lastMove) / 60 : 0;
+        const warn = !w.label ? "" : quietMin > 10 ? `⚠ No progress for ${Math.round(quietMin)} min — may be stuck`
+          : (thorough && flatMin > 45) ? `⚠ Best score unchanged for ${Math.round(flatMin)} min` : "";
+        const stale = !!warn;
+        el.className = "w" + (w.label ? "" : " idle") + (thorough ? " thorough" : "") + (stale ? " stale" : "");
+        const [skill, asc] = (w.label || "Waiting").split(" (");
+        const icon = d.icons && d.icons[skill];
+        el.querySelector(".info").innerHTML = `
+          <div class="top"><div class="icon" style="${icon ? `background-image:url('${esc(icon)}')` : ""}"></div>
+            <div style="min-width:0"><div class="nm">${esc(skill)}</div><div class="asc">${esc((asc || "").replace(")", ""))}</div></div>
+            <span class="badge ${thorough ? "gold" : ""}">${w.label ? (thorough ? "Thorough" : (w.stage === "F" ? "Leveling" : "Quick")) : "Idle"}</span></div>
+          <div class="phase">${esc(phaseText(w))}</div>
+          <div class="step">${esc(w.progress && w.progress !== w.phase ? w.progress : "")}</div>
+          <div class="nums"><span>Score <b>${w.score != null ? w.score.toFixed(3) : "–"}</b></span><span>Best <b>${w.best != null ? w.best.toFixed(3) : "–"}</b></span><span>DPS <b>${short(w.dps)}</b></span><span>eHP <b>${short(w.ehp)}</b></span><span>Time <b>${w.started ? mmss(d.now - w.started) : "–"}</b></span></div>
+          ${spark(w.hist)}${warn ? `<div class="warn">${esc(warn)}</div>` : ""}`;
+        drawTree(el.querySelector("canvas"), w.nodes, w.tried, w.idx + "|" + (w.key || ""));
+        const prevBest = lastBest[w.idx];
+        if (w.best != null && prevBest != null && w.key === lastKey[w.idx] && w.best > prevBest + 1e-6) {
+          el.classList.remove("newbest"); void el.offsetWidth; el.classList.add("newbest");
+          if (thorough && w.phase && /shake-up/i.test(w.phase)) event(`${skill}: a shake-up paid off (+${(w.best - prevBest).toFixed(3)})`, "cyan");
+        }
+        lastBest[w.idx] = w.best; lastKey[w.idx] = w.key;
+      });
+    }
+    $("lb").innerHTML = (d.leaderboard || []).map((r, i) => `<tr class="${i ? "" : "first"}"><td class="rank">${i + 1}</td>
+      <td><span class="ic" style="${d.icons && d.icons[r.skill] ? `background-image:url('${esc(d.icons[r.skill])}')` : ""}"></span></td>
+      <td class="sk">${esc(r.skill)}${r.b == null ? ' <span class="q">quick</span>' : ""}</td>
+      <td class="r">${(r.b != null ? r.b : r.a).toFixed(3)}</td><td class="r">${short(r.dps)}</td><td class="r" style="color:var(--life)">${short(r.ehp)}</td></tr>`).join("");
+    chart(d);
+  }
+  function chart(d) {
+    const pts = d.chart || [], svg = $("chart");
+    const W = Math.max(200, svg.clientWidth || 400), H = Math.max(160, svg.clientHeight || 300);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    if (!pts.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#63749a" text-anchor="middle" font-family="Rajdhani" font-size="16">Fills in as thorough builds finish</text>`; return; }
+    const all = pts.flatMap(p => [p[0], p[1]]).filter(v => v != null && v > 0);
+    const lo = Math.floor(Math.min(...all) * 2) / 2, hi = Math.ceil(Math.max(...all) * 2) / 2;
+    const X = v => 36 + (v - lo) / (hi - lo || 1) * (W - 50), Y = v => (H - 30) - (v - lo) / (hi - lo || 1) * (H - 50);
+    let s = `<line x1="${X(lo)}" y1="${Y(lo)}" x2="${X(hi)}" y2="${Y(hi)}" stroke="rgba(130,200,255,.25)" stroke-dasharray="4 4"/>`;
+    for (let v = lo; v <= hi + 1e-9; v += 0.5) s += `<line x1="36" x2="${W - 14}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(130,190,255,.07)"/><text x="${X(v)}" y="${H - 14}" fill="#63749a" font-size="10" text-anchor="middle">${v.toFixed(1)}</text><text x="30" y="${Y(v) + 3}" fill="#63749a" font-size="10" text-anchor="end">${v.toFixed(1)}</text>`;
+    s += `<text x="${W / 2}" y="${H - 2}" fill="#93a5c3" font-size="10" text-anchor="middle">quick pass score</text><text x="10" y="${H / 2}" fill="#93a5c3" font-size="10" transform="rotate(-90 10 ${H / 2})" text-anchor="middle">thorough score</text>`;
+    const best = Math.max(...pts.map(p => p[1]));
+    for (const [a, b, name, sample] of pts) {
+      const top = b >= best - 1e-9;
+      s += `<circle cx="${X(a)}" cy="${Y(b)}" r="${top ? 6 : 3.6}" fill="${top ? "#ffb547" : sample ? "#d18cff" : "#2ee6ff"}" opacity=".9"><title>${esc(name)}: ${a.toFixed(3)} → ${b.toFixed(3)}</title></circle>`;
+      if (top) s += `<text x="${X(a) + 8}" y="${Y(b) + 4}" fill="#ffd592" font-size="12" font-family="Rajdhani">${esc(name)}</text>`;
+    }
+    svg.innerHTML = s;
+  }
+  // what this page costs (for checking it doesn't slow a run): window.__liveStats
+  const stats = window.__liveStats = { polls: 0, fetchMs: 0, renderMs: 0, renderMaxMs: 0, since: Date.now() };
+  async function poll() {
+    try {
+      const t0 = performance.now();
+      const d = await (await fetch("https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/live.json?t=" + Date.now(), { cache: "no-store" })).json();
+      const t1 = performance.now();
+      render(d);
+      const t2 = performance.now();
+      stats.polls++; stats.fetchMs += t1 - t0; stats.renderMs += t2 - t1; stats.renderMaxMs = Math.max(stats.renderMaxMs, t2 - t1);
+    } catch (e) { /* the app may be restarting */ }
+    setTimeout(poll, 60000);
+  }
+  setInterval(() => { if (started) $("clock").textContent = mmss(Date.now() / 1000 - started); }, 1000);
+  let fi = 0; const flav = () => { $("flavor").textContent = FLAVOR[fi++ % FLAVOR.length]; }; flav(); setInterval(flav, 20000);
+  loadLayout().then(poll);
+})();
+</script>
+<div style="position:fixed;bottom:0;left:0;right:0;text-align:center;font:12px sans-serif;color:#9ab;background:rgba(0,0,0,.6);padding:2px">Snapshot from the PC, refreshed about every 10 minutes · <a style="color:#7df" href="index.html">War Room</a> · <a style="color:#7df" href="study.html">Study War Room</a></div></body>
+</html>
