@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study War Room · PoE2 Build Optimizer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg0: #040814; --inset: rgba(3, 8, 20, .46); --inset2: rgba(4, 10, 24, .7);
+  --line: rgba(130, 190, 255, .10); --line2: rgba(130, 200, 255, .19); --line3: rgba(46, 230, 255, .45);
+  --text: #e7f0ff; --muted: #93a5c3; --dim: #63749a;
+  --cyan: #2ee6ff; --cyan2: #9cf5ff; --cyan-glow: rgba(46, 230, 255, .35);
+  --amber: #ffb547; --amber2: #ffd592; --amber-glow: rgba(255, 181, 71, .32);
+  --green: #3ff2a2; --red: #ff5c6e; --unique: #ec8d3f;
+  --head: "Rajdhani", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: radial-gradient(1200px 700px at 15% -10%, #10245a 0%, transparent 60%), radial-gradient(900px 600px at 110% 110%, #2a1a05 0%, transparent 55%), var(--bg0);
+  color: var(--text); font: 13px/1.38 var(--body); }
+header { display: flex; align-items: center; gap: 18px; padding: 10px 18px; border-bottom: 1px solid var(--line2);
+  background: linear-gradient(180deg, rgba(11, 24, 56, .9), rgba(4, 8, 20, .6)); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+.sigil { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cyan); box-shadow: 0 0 16px var(--cyan-glow), inset 0 0 10px var(--cyan-glow);
+  display: grid; place-items: center; font: 700 18px var(--head); color: var(--cyan2); }
+h1 { margin: 0; font: 700 22px var(--head); letter-spacing: .06em; text-transform: uppercase; color: var(--cyan2); text-shadow: 0 0 12px var(--cyan-glow); }
+.sub { color: var(--muted); font: 600 14px var(--head); letter-spacing: .04em; }
+.live { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font: 700 12px var(--head); letter-spacing: .16em; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); animation: pulse 1.2s infinite; }
+.dot.stale { background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: none; }
+@keyframes pulse { 50% { opacity: .2; } }
+.bars { margin-left: auto; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.bar { width: 210px; }
+.bar .lbl { font: 600 12px var(--head); color: var(--muted); letter-spacing: .05em; text-transform: uppercase; display: flex; justify-content: space-between; }
+.bar .track { height: 7px; border-radius: 4px; background: var(--inset2); border: 1px solid var(--line2); overflow: hidden; }
+.bar .fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--cyan2)); box-shadow: 0 0 10px var(--cyan-glow); transition: width .6s; }
+.bar.gold .fill { background: linear-gradient(90deg, #b77a1b, var(--amber)); box-shadow: 0 0 10px var(--amber-glow); }
+.clock { font: 700 20px var(--head); color: var(--cyan2); min-width: 92px; text-align: right; }
+.wrap { padding: 12px 14px 28px; max-width: 1900px; margin: 0 auto; }
+.now { margin-bottom: 10px; padding: 10px 14px; border-radius: 10px; background: linear-gradient(90deg, rgba(46, 230, 255, .14), rgba(46, 230, 255, .02));
+  border: 1px solid var(--line3); font-size: 15px; display: flex; gap: 12px; align-items: baseline; }
+.now b { font: 700 12px var(--head); letter-spacing: .14em; color: var(--cyan); }
+.steps { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.st { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--dim); font: 600 13px var(--head); letter-spacing: .04em; }
+.st.on { border-color: var(--cyan); color: #04121c; background: var(--cyan); box-shadow: 0 0 16px var(--cyan-glow); }
+.st.done { border-color: rgba(63, 242, 162, .45); color: var(--green); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tile { background: var(--inset); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 13px; }
+.k { color: var(--muted); font: 600 12px var(--head); letter-spacing: .1em; text-transform: uppercase; }
+.v { font: 700 32px/1.05 var(--head); color: var(--text); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.s { color: var(--dim); font-size: 11.5px; margin-top: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+.pn { background: var(--inset); border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; min-height: 120px; }
+.pn h2 { margin: 0 0 9px; font: 700 14px var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--amber2); }
+.pn h2 span { color: var(--dim); font: 500 12px var(--body); letter-spacing: 0; text-transform: none; margin-left: 6px; }
+.r { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: center; margin: 3px 0; }
+.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nm .c { color: var(--dim); font-size: 11.5px; }
+.bw { position: relative; height: 17px; background: rgba(19, 32, 48, .9); border-radius: 4px; overflow: hidden; }
+.bw i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(46, 230, 255, .45), rgba(46, 230, 255, .9)); transition: width .6s; }
+.bw i.g { background: linear-gradient(90deg, rgba(63, 242, 162, .4), rgba(63, 242, 162, .9)); }
+.bw i.a { background: linear-gradient(90deg, rgba(255, 181, 71, .4), rgba(255, 181, 71, .9)); }
+.bw em { position: absolute; right: 6px; top: 0; line-height: 17px; font-style: normal; font-size: 11px; font-variant-numeric: tabular-nums; }
+.feed div { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.feed div:first-child { color: var(--cyan2); }
+.lv { font: 700 14px var(--head); color: var(--amber); }
+.ins div { padding: 6px 0 6px 12px; border-left: 2px solid var(--cyan); margin-bottom: 6px; background: linear-gradient(90deg, rgba(46, 230, 255, .07), transparent); }
+.lg div { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.lg time { color: var(--dim); margin-right: 8px; font-variant-numeric: tabular-nums; }
+.empty { color: var(--dim); font-style: italic; }
+.err { color: var(--red); }
+
+/* Phone layout (26 Nov): one column, the page scrolls, nothing wider than the screen */
+@media (max-width: 700px) {
+  html, body { height: auto !important; overflow: auto !important; }
+  header { flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px; }
+  .bars { margin-left: 0; width: 100%; gap: 8px; }
+  .bar { width: 100%; }
+  .clock { font-size: 16px; min-width: 0; }
+  .wrap { padding: 8px 8px 20px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .r { grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; }
+  .pn { padding: 10px; }
+  .steps { gap: 6px; }
+  .st { font-size: 12px; padding: 4px 9px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="sigil">S</div>
+  <div><h1>Study War Room</h1><div class="sub">Ladder build study · poe.ninja Forbidden Rites · each build checked in the optimizer's own Path of Building</div></div>
+  <span class="live"><span class="dot" id="dot"></span><span id="livetxt">LIVE</span></span>
+  <div class="bars">
+    <div class="bar"><div class="lbl"><span>Read</span><span id="b1t"></span></div><div class="track"><div class="fill" id="b1"></div></div></div>
+    <div class="bar gold"><div class="lbl"><span>Analyzed</span><span id="b2t"></span></div><div class="track"><div class="fill" id="b2"></div></div></div>
+    <div class="clock" id="clock"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="now"><b>NOW</b><span id="now">Waiting for the first update…</span></div>
+  <div class="steps" id="steps"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid">
+    <div class="pn"><h2>What I've learned<span>plain words, updated each batch</span></h2><div class="ins" id="ins"></div></div>
+    <div class="pn"><h2>Ladder vs the optimizer<span>share of builds using it</span></h2><div id="gap"></div></div>
+    <div class="pn"><h2>Just read<span>newest first</span></h2><div class="feed" id="feed"></div></div>
+    <div class="pn"><h2>What I'm doing<span>latest first</span></h2><div class="lg" id="log"></div></div>
+    <div class="pn"><h2>Supports<span>damage lost without it, main skill (median)</span></h2><div id="sup"></div></div>
+    <div class="pn"><h2>Uniques<span>damage lost without it (median)</span></h2><div id="uni"></div></div>
+    <div class="pn"><h2>Jewels<span>damage lost without it (median)</span></h2><div id="jew"></div></div>
+    <div class="pn"><h2>Where survival comes from<span>eHP lost without the slot (median)</span></h2><div id="ehp"></div></div>
+    <div class="pn"><h2>Spirit skills, buffs, curses, marks<span>damage · eHP lost (median)</span></h2><div id="spi"></div></div>
+    <div class="pn"><h2>Ascendancy notables<span>damage · eHP lost (median)</span></h2><div id="asc"></div></div>
+    <div class="pn"><h2>Ascendancies read<span>share of characters</span></h2><div id="mixa"></div></div>
+    <div class="pn"><h2>Main skills read<span>share of characters</span></h2><div id="mixs"></div></div>
+    <div class="pn"><h2>Keystones<span>damage · eHP lost (median)</span></h2><div id="key"></div></div>
+  </div>
+</div>
+<script>
+const STEPS = ["Read ladder pages", "Save to your PC", "Load in our engine", "Take each piece out", "Learn patterns", "Improve the optimizer"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => { n = Number(n || 0); return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n.toLocaleString(); };
+const bars = (rows, cls, scale) => rows && rows.length ? rows.map(([n, v, c]) =>
+  `<div class="r"><div class="nm" title="${esc(n)}">${esc(n)} <span class="c">×${c}</span></div><div class="bw"><i class="${cls || ""}" style="width:${Math.max(2, Math.min(100, Math.abs(v) * (scale || 1)))}%"></i><em>${Number(v).toFixed(1)}%</em></div></div>`).join("")
+  : '<div class="empty">Waiting for the first analysis batch…</div>';
+const bars2 = (rows, scale) => rows && rows.length ? rows.map(([n, d, e, c]) =>
+  `<div class="r"><div class="nm" title="${esc(n)}">${esc(n)} <span class="c">×${c}</span></div><div class="bw"><i class="${d >= e ? "" : "g"}" style="width:${Math.max(2, Math.min(100, Math.max(d, e) * (scale || 1)))}%"></i><em>${d.toFixed(0)}% · ${e.toFixed(0)}% eHP</em></div></div>`).join("")
+  : '<div class="empty">Waiting for the first analysis batch…</div>';
+let last = null;
+async function poll() {
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/study.json?t=" + Date.now(), { cache: "no-store" });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    last = d; render(d);
+    const age = d.serverTime && d.updatedAt ? d.serverTime - d.updatedAt : 0;
+    $("dot").className = "dot" + (age > 900 ? " stale" : "");
+    $("livetxt").textContent = age > 900 ? "LAST UPDATE " + Math.round(age / 60) + " MIN AGO" : "LIVE";
+  } catch (e) {
+    $("now").innerHTML = '<span class="err">Can\'t read study\\status.json yet: ' + esc(e.message) + "</span>";
+  }
+}
+function render(d) {
+  const c = d.collect || {}, a = d.analysis || {}, f = d.f || {};
+  $("now").textContent = d.now || "";
+  $("steps").innerHTML = STEPS.map((s, i) => `<span class="st ${i === d.step ? "on" : i < d.step ? "done" : ""}">${i + 1}. ${s}</span>`).join("");
+  const p1 = c.queue ? 100 * c.stored / c.queue : 0, p2 = c.stored ? 100 * (a.analyzed || 0) / c.stored : 0;
+  $("b1").style.width = p1.toFixed(1) + "%"; $("b1t").textContent = fmt(c.stored) + " / " + fmt(c.queue);
+  $("b2").style.width = Math.min(100, p2).toFixed(1) + "%"; $("b2t").textContent = fmt(a.analyzed);
+  $("tiles").innerHTML = [
+    ["Characters read", fmt(c.stored), "of " + fmt(c.queue) + " queued (levels 80–100)"],
+    ["Reading speed", (c.rate || 0).toFixed(1) + "/min", c.tabs ? c.tabs + " Chrome tabs, 2 readers each" : ""],
+    ["Saved to your PC", fmt((d.pc || {}).builds), ((d.pc || {}).files || 0) + " files in study\\downloads"],
+    ["Analyzed in our engine", fmt(a.analyzed), (a.perBuild || 0).toFixed(1) + " s per build"],
+    ["Same numbers as poe.ninja", a.analyzed ? (100 * a.matched / a.analyzed).toFixed(0) + "%" : "—", "DPS, eHP, life and ES"],
+    ["Take-one-out checks", fmt(a.checks), "items, gems, groups, notables"],
+  ].map(([k, v, s]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("feed").innerHTML = (c.recent || []).length ? c.recent.slice(0, 14).map(t => { const [asc, sk] = (t.i || "").split("|");
+    return `<div><span class="lv">L${t.L}</span><span class="nm">${esc(asc || "?")} · <b>${esc(sk || "?")}</b> <span class="c">${esc(t.n || "")}</span></span></div>`; }).join("") : '<div class="empty">—</div>';
+  $("ins").innerHTML = (d.insights || []).length ? d.insights.map(s => `<div>${esc(s)}</div>`).join("") : '<div class="empty">Coming with the first batches…</div>';
+  $("log").innerHTML = (d.log || []).slice(-12).reverse().map(([t, m]) => `<div><time>${esc(t)}</time>${esc(m)}</div>`).join("");
+  $("gap").innerHTML = (d.gaps || []).length ? d.gaps.map(([n, l, o]) => `<div class="r"><div class="nm" title="${esc(n)}">${esc(n)}</div><div class="bw" title="ladder ${l}% · ours ${o}%"><i class="a" style="width:${Math.max(2, l)}%"></i><i style="width:${Math.max(1, o)}%;height:45%;top:auto"></i><em>${l.toFixed(0)}% · ours ${o.toFixed(0)}%</em></div></div>`).join("") : '<div class="empty">Comparing…</div>';
+  $("sup").innerHTML = bars(f.sup, "", 1.2);
+  $("uni").innerHTML = bars(f.uni, "a", 1);
+  $("jew").innerHTML = bars(f.jew, "", 2);
+  $("ehp").innerHTML = bars(f.ehp, "g", 1.2);
+  $("spi").innerHTML = bars2(f.spi, 1.2);
+  $("asc").innerHTML = bars2(f.asc, 2);
+  $("key").innerHTML = bars2(f.key, 2);
+  $("mixa").innerHTML = bars(d.mixAsc, "a", 3);
+  $("mixs").innerHTML = bars(d.mixSkill, "", 3);
+}
+setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }, 1000);
+poll(); setInterval(poll, 60000);
+</script>
+<div style="position:fixed;bottom:0;left:0;right:0;text-align:center;font:12px sans-serif;color:#9ab;background:rgba(0,0,0,.6);padding:2px">Snapshot from the PC, refreshed about every 10 minutes · <a style="color:#7df" href="index.html">War Room</a> · <a style="color:#7df" href="study.html">Study War Room</a></div></body>
+</html>
