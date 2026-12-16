@@ -93,6 +93,42 @@ main { padding: 12px 12px 28px; max-width: 720px; margin: 0 auto; }
 footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 6px 16px 18px; }
 footer a { color: var(--cyan); text-decoration: none; }
 #install { display: none; }
+
+.sheet-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 20; display: none; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; background: var(--card); border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 88vh; overflow: auto;
+  transform: translateY(110%); transition: transform .22s ease; max-width: 720px; margin: 0 auto; }
+.sheet.open { transform: none; }
+.sheet h3 { margin: 0 0 12px; font-size: 17px; }
+.sheet a { color: var(--cyan); }
+.field { margin: 10px 0; }
+.field label { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 5px; }
+.field input, .field select, .field textarea { width: 100%; background: #0a111c; color: var(--text); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 11px; font: inherit; }
+.field textarea { min-height: 76px; resize: vertical; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; min-width: 0; }
+.check { display: flex; gap: 9px; align-items: center; margin: 10px 0; font-size: 14px; }
+.check input { width: 20px; height: 20px; accent-color: var(--cyan); }
+.btn.primary { background: linear-gradient(180deg, #5eeaff, #22b8d8); color: #04202a; border: 0; font-weight: 650; }
+.btn.danger { border-color: rgba(255, 107, 107, .45); color: #ffb3b3; }
+.btn.wide { width: 100%; padding: 12px; font-size: 15px; }
+.btn:disabled { opacity: .5; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.pcrow { padding: 9px 0; border-top: 1px solid var(--line); }
+.pcrow .t1 { display: flex; gap: 8px; align-items: center; }
+.pcrow .t1 .nm { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcrow .t2 { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.mini { font-size: 12.5px; padding: 5px 9px; border-radius: 8px; }
+.link { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.on { background: var(--green); box-shadow: 0 0 8px rgba(57, 217, 138, .7); }
+.dot.off { background: var(--red); }
+.sub { font-size: 12px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 16px 0 2px; font-weight: 600; }
+.steps { margin: 6px 0 0 18px; padding: 0; font-size: 13.5px; color: #c9d5e6; }
+.steps li { margin: 5px 0; }
+.note { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+.ok { color: var(--green); } .no { color: var(--red); } .wait { color: var(--amber); }
 </style>
 </head>
 <body>
@@ -101,11 +137,16 @@ footer a { color: var(--cyan); text-decoration: none; }
   <div class="t">PoE2 Optimizer</div>
   <div class="upd" id="upd">Loading…</div>
   <button class="btn" id="refresh" aria-label="Refresh">&#8635;</button>
+  <button class="btn" id="gear" aria-label="Phone control">&#9881;</button>
 </div>
 <div id="banner"></div>
 <main>
   <section class="card run" id="run">
     <div class="empty">Loading the latest snapshot from your PC…</div>
+  </section>
+  <section class="card" id="pcCard">
+    <h2>Your PC</h2>
+    <div id="pc"><div class="empty">Checking your PC…</div></div>
   </section>
   <section class="card" id="leadCard" hidden>
     <h2>Leading right now</h2>
@@ -126,10 +167,52 @@ footer a { color: var(--cyan); text-decoration: none; }
   </section>
 </main>
 <footer>
-  Your PC sends a snapshot to GitHub every 10 minutes; this app checks for a new one every minute.
-  It only reads, so it can't change a run.<br>
+  Your PC sends a full snapshot every 10 minutes and the phone link reports about every half minute.
+  Runs you start here run on your PC, with the same settings as its New build page.<br>
   <a href="/warroom/">Full War Room</a> · <a href="/warroom/study.html">Study</a>
 </footer>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="runSheet" role="dialog" aria-label="New run">
+  <h3>New run on your PC</h3>
+  <div class="field"><label for="rText">What build do you want?</label>
+    <textarea id="rText" maxlength="300" placeholder="e.g. Witchhunter build for clearing maps and bossing"></textarea></div>
+  <div class="row">
+    <div class="field"><label for="rLevel">Character level</label><input type="number" id="rLevel" value="90" min="1" max="100" inputmode="numeric"></div>
+    <div class="field"><label for="rTop">Picks to compare</label><select id="rTop"><option>3</option><option>4</option><option>5</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rBtn">Buttons you press</label><select id="rBtn"><option value="1">1</option><option value="2" selected>2</option>
+      <option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="any">Any number</option></select></div>
+    <div class="field"><label for="rCap">Price limit per item</label><select id="rCap"><option value="1">1 Divine</option><option value="5">5 Divine</option>
+      <option value="20" selected>20 Divine</option><option value="100">100 Divine</option><option value="none">No limit</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="rLvl" checked> Also plan the leveling path</label>
+  <div class="btns"><button class="btn primary wide" id="rSend">Send to my PC</button></div>
+  <div class="note">Same settings as the New build page on your PC. Your PC picks it up within about a minute while the phone link
+    is running; it waits behind any run already going.</div>
+  <div class="btns"><button class="btn wide" data-close>Close</button></div>
+</div>
+<div class="sheet" id="keySheet" role="dialog" aria-label="Phone control">
+  <h3>Phone control</h3>
+  <div id="keyState" class="note"></div>
+  <div class="field"><label for="kIn">GitHub key</label>
+    <input type="password" id="kIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></div>
+  <div class="btns"><button class="btn primary" id="kSave">Save key</button><button class="btn" id="kTest">Send a test to my PC</button>
+    <button class="btn danger" id="kDel">Remove key</button></div>
+  <div class="sub">Make the key (once)</div>
+  <ol class="steps">
+    <li>On GitHub, signed in as amanering-max, open
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+    <li>Name it "PoE2 phone app" and pick an expiration.</li>
+    <li>Repository access: <b>Only select repositories</b> → <b>amanering-max.github.io</b>.</li>
+    <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+    <li>Tap Generate token, copy it, paste it above and tap Save key.</li>
+  </ol>
+  <div class="note">The key stays on this phone. It can only change the files of your amanering-max.github.io site.
+    What you ask your PC for (a run's text and settings) is visible in that site's public data.</div>
+  <div class="btns"><button class="btn wide" data-close>Close</button></div>
+</div>
 <script>
 "use strict";
 const DATA = "https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/";
@@ -231,6 +314,14 @@ function eta(d, st) {
   return `Rough finish for this stage: ${when(+d.now + left)} (about ${dur(left)} more).`;
 }
 function render(d, fresh) {
+  d = Object.assign({}, d);
+  const L = stat && stat.live, la = stat && stat.link ? +stat.link.at : 0;
+  if (L && la > (+d.now || 0)) {
+    if (L.job !== d.job) { d.workers = []; d.leaderboard = L.job ? d.leaderboard : []; }
+    Object.assign(d, { job: L.job, label: L.label || d.label, stage: L.stage, doneA: L.doneA, totalA: L.totalA, doneB: L.doneB,
+      totalB: L.totalB, paused: L.paused, now: la });
+    if (!L.job) d.workers = [];
+  }
   const [cls, txt] = status(d);
   const age = Date.now() / 1000 - (+d.now || 0);
   $("upd").textContent = d.now ? "Updated " + ago(age) : "";
@@ -240,8 +331,11 @@ function render(d, fresh) {
   $("banner").innerHTML = banner;
 
   if (!d.job) {
-    $("run").innerHTML = `<span class="chip ${cls}">${txt}</span><h1>Nothing is running</h1>
-      <div class="stage">Start a run in the optimizer on your PC; it shows up here within about 10 minutes.</div>`;
+    const paused = d.paused || (stat && stat.paused), waiting = ((stat && stat.runs) || []).length;
+    $("run").innerHTML = `<span class="chip ${paused ? "pause" : cls}">${paused ? "Paused" : txt}</span>
+      <h1>${paused ? "Paused: nothing is building" : "Nothing is running"}</h1>
+      <div class="stage">${waiting ? `${waiting} run${waiting > 1 ? "s" : ""} waiting on your PC (Your PC, below).`
+        : "Start a run with ＋ New run below, or on your PC."}</div>`;
     ["leadCard", "workCard", "quickCard"].forEach(id => $(id).hidden = true);
     return;
   }
@@ -325,6 +419,8 @@ async function refresh() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     last = d;
+    await loadStatus();
+    renderPC();
     try { localStorage.setItem("poe2-last", JSON.stringify(d)); } catch (e) {}
     render(d, true);
   } catch (e) {
@@ -346,8 +442,164 @@ $("installBtn").onclick = async () => { if (!ev) return; ev.prompt(); await ev.u
 addEventListener("appinstalled", () => { $("install").style.display = "none"; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/poe2/sw.js", { scope: "/poe2/" }).catch(() => {});
 
+/* ---- your PC: the phone link (APP-03) ---- */
+const API = "https://api.github.com/repos/amanering-max/amanering-max.github.io/contents/";
+const RAWP = "https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/phone/";
+let key = ""; try { key = localStorage.getItem("poe2-key") || ""; } catch (e) {}
+let stat = null, statMissing = false, statErr = "", pending = [];
+try { pending = JSON.parse(localStorage.getItem("poe2-pending") || "[]"); } catch (e) { pending = []; }
+function savePending() { try { localStorage.setItem("poe2-pending", JSON.stringify(pending)); } catch (e) {} }
+function gh(path, opt = {}) {
+  const headers = Object.assign({ "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, opt.headers || {});
+  if (key) headers.Authorization = "Bearer " + key;
+  return fetch(API + path, Object.assign({}, opt, { headers, cache: "no-store" }));
+}
+async function loadStatus() {
+  try {
+    const r = key ? await gh("phone/status.json?ref=data", { headers: { Accept: "application/vnd.github.raw+json" } })
+                  : await fetch(RAWP + "status.json", { cache: "no-cache" });
+    if (r.status === 404) { stat = null; statMissing = true; statErr = ""; return; }
+    if (r.status === 401) throw new Error("key");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    stat = await r.json(); statMissing = false; statErr = "";
+    try { localStorage.setItem("poe2-status", JSON.stringify(stat)); } catch (e) {}
+  } catch (e) {
+    if (!stat) { try { stat = JSON.parse(localStorage.getItem("poe2-status") || "null"); } catch (e2) {} }
+    statErr = e.message === "key" ? "GitHub refused this phone's key (wrong or expired): tap ⚙." : "Couldn't reach your PC's status just now.";
+  }
+}
+function b64(str) { let bin = ""; new TextEncoder().encode(str).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
+function newId() {
+  const d = new Date(), p = n => String(n).padStart(2, "0"), a = "abcdefghijklmnopqrstuvwxyz0123456789";
+  let r = ""; crypto.getRandomValues(new Uint8Array(6)).forEach(x => r += a[x % 36]);
+  return `r-${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z-${r}`;
+}
+async function send(action, extra, label) {
+  if (!key) { openSheet("keySheet"); return false; }
+  const req = Object.assign({ v: 1, id: newId(), action, at: Math.floor(Date.now() / 1000) }, extra || {});
+  const body = JSON.stringify({ message: "Phone request: " + action, content: b64(JSON.stringify(req)), branch: "data" });
+  let r = null;
+  try {
+    for (let i = 0; i < 3; i++) {
+      r = await gh(`phone/requests/${req.id}.json`, { method: "PUT", body, headers: { "Content-Type": "application/json" } });
+      if (r.status !== 409 && r.status !== 422) break;
+      await new Promise(res => setTimeout(res, 1500));
+    }
+  } catch (e) { r = null; }
+  if (!r || !r.ok) {
+    const why = !r ? "no connection" : r.status === 401 ? "GitHub refused the key (wrong or expired)"
+      : r.status === 403 ? "the key can't write to your site (it needs Contents: Read and write)"
+      : r.status === 404 ? "the key wasn't given the amanering-max.github.io site" : "GitHub answered " + r.status;
+    alert("Couldn't send it: " + why + ".");
+    return false;
+  }
+  pending.unshift({ id: req.id, action, label: label || action, sent: req.at });
+  pending = pending.slice(0, 10); savePending();
+  renderPC(); fastPoll();
+  return true;
+}
+let fastUntil = 0, fastTimer = null;
+function fastPoll() {
+  fastUntil = Date.now() + 10 * 60000;
+  if (fastTimer) return;
+  fastTimer = setInterval(async () => {
+    const waiting = pending.some(p => !((stat && stat.requests) || []).some(o => o.id === p.id));
+    if (Date.now() > fastUntil || !waiting) { clearInterval(fastTimer); fastTimer = null; return; }
+    if (!document.hidden) { await loadStatus(); renderPC(); if (last) render(last, true); }
+  }, 10000);
+}
+function runSettings(r) {
+  const parts = [];
+  if (r.level) parts.push("level " + r.level);
+  if (r.max_buttons) parts.push(r.max_buttons === "any" ? "any number of buttons" : r.max_buttons + " button" + (r.max_buttons === "1" ? "" : "s"));
+  if (r.kind === "recommend") parts.push(r.price_cap ? r.price_cap + " Divine limit" : "no price limit");
+  return parts.join(" · ");
+}
+function renderPC() {
+  const el = $("pc"); if (!el) return;
+  const now = Date.now() / 1000, outs = {};
+  for (const o of (stat && stat.requests) || []) outs[o.id] = o;
+  pending = pending.filter(p => now - p.sent < 86400 && !(outs[p.id] && now - outs[p.id].done > 6 * 3600));
+  savePending();
+  let h = "";
+  if (statMissing) h += `<div class="link"><span class="dot off"></span>The phone link isn't running on your PC yet. On the PC, open "Start phone link" in the optimizer's folder.</div>`;
+  else if (stat && stat.link) {
+    const age = now - stat.link.at;
+    h += age < 12 * 60
+      ? `<div class="link"><span class="dot on"></span>Phone link running on your PC · ${ago(age)}${stat.link.app ? "" : " · the optimizer is closed"}</div>`
+      : `<div class="link"><span class="dot off"></span>Phone link quiet since ${ago(age)}: the PC may be asleep or off. Requests wait for it (up to 24 h).</div>`;
+  } else h += `<div class="link"><span class="dot"></span>${esc(statErr || "Checking your PC…")}</div>`;
+  if (statErr && (stat || statMissing)) h += `<div class="note no">${esc(statErr)}</div>`;
+  const paused = !!(stat && stat.paused);
+  h += `<div class="btns"><button class="btn primary" id="pcNew">＋ New run</button>` +
+       (paused ? `<button class="btn" id="pcResume">▶ Resume</button>` : `<button class="btn" id="pcPause">❚❚ Pause</button>`) + `</div>`;
+  if (paused) h += `<div class="note wait">New builds are paused on your PC.</div>`;
+  if (!key) h += `<div class="note">To start, pause or cancel runs from here, add this phone's key: tap ⚙ at the top.</div>`;
+  const rs = (stat && stat.runs) || [];
+  h += `<div class="sub">Runs on your PC</div>` + (rs.length ? rs.map(r => `<div class="pcrow"><div class="t1">
+      <span class="chip ${r.state === "running" ? "run" : r.state === "paused" ? "pause" : "idle"}">${esc(r.state)}</span>
+      <span class="nm">${esc(r.text || r.kind)}</span>
+      ${key ? `<button class="btn mini danger" data-cancel="${esc(r.id)}" data-label="${esc(r.text || r.kind)}">Cancel</button>` : ""}</div>
+      <div class="t2">${esc(runSettings(r))}${r.progress ? " · " + esc(String(r.progress).replace(/ ?\((resume it|resume) with \/api\/resume\)/, "")) : ""}</div></div>`).join("")
+    : `<div class="empty">None waiting or running.</div>`);
+  const mine = pending.map(p => { const o = outs[p.id]; return { label: p.label, sent: p.sent, st: o ? (o.ok ? "ok" : "no") : "wait", msg: o ? o.message : "Sent · waiting for your PC" }; });
+  if (mine.length) h += `<div class="sub">Sent from this phone</div>` + mine.map(q => `<div class="pcrow"><div class="t1"><span class="nm">${esc(q.label)}</span>
+      <span class="${q.st}">${q.st === "ok" ? "✓" : q.st === "no" ? "✕" : "…"}</span></div><div class="t2">${esc(q.msg)} · ${ago(now - q.sent)}</div></div>`).join("");
+  const fin = (stat && stat.finished) || [];
+  if (fin.length) h += `<div class="sub">Finished builds</div>` + fin.slice(0, 5).map(f => `<div class="pcrow"><div class="t1">
+      <span class="nm">${esc(f.skill || "Build")}${f.ascendancy ? " (" + esc(f.ascendancy) + ")" : ""}</span></div>
+      <div class="t2">${esc(f.query || "")}${num(f.dps) !== null ? " · DPS " + big(f.dps) : ""}${num(f.ehp) !== null ? " · EHP " + big(f.ehp) : ""}${f.finished ? " · " + esc(when(+f.finished)) : ""}</div></div>`).join("");
+  el.innerHTML = h;
+  $("pcNew").onclick = () => openSheet(key ? "runSheet" : "keySheet");
+  if ($("pcPause")) $("pcPause").onclick = () => { if (confirm("Pause your PC's runs? No new builds start; the ones running now finish first (thorough builds can take hours).")) send("pause", null, "Pause"); };
+  if ($("pcResume")) $("pcResume").onclick = () => send("resume", null, "Resume");
+  el.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => {
+    if (confirm(`Cancel "${b.dataset.label}" on your PC? A cancelled run doesn't continue later.`)) send("cancel", { job: b.dataset.cancel }, "Cancel: " + b.dataset.label);
+  });
+}
+function openSheet(id) { $("sheetBg").style.display = "block"; $(id).classList.add("open"); if (id === "keySheet") showKeyState(); }
+function closeSheets() { $("sheetBg").style.display = "none"; document.querySelectorAll(".sheet").forEach(x => x.classList.remove("open")); }
+$("sheetBg").onclick = closeSheets;
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = closeSheets);
+$("gear").onclick = () => openSheet("keySheet");
+function showKeyState() {
+  $("keyState").innerHTML = key ? '<span class="ok">A key is saved on this phone: you can start, pause and cancel runs.</span>'
+                                : "No key yet: the app can only watch.";
+  $("kIn").value = "";
+}
+$("kSave").onclick = async () => {
+  const v = $("kIn").value.trim();
+  if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { alert("That doesn't look like a GitHub key (it starts with github_pat_)."); return; }
+  key = v; try { localStorage.setItem("poe2-key", key); } catch (e) {}
+  try {
+    const r = await gh("warroom?ref=data");
+    if (r.status === 401) alert("GitHub refused that key (wrong or expired).");
+    else if (r.status === 403 || r.status === 404) alert("The key works but can't see your amanering-max.github.io site. Give it that repository, with Contents: Read and write.");
+  } catch (e) {}
+  showKeyState(); await loadStatus(); renderPC();
+};
+$("kTest").onclick = async () => { if (await send("ping", null, "Test from this phone")) closeSheets(); };
+$("kDel").onclick = () => {
+  if (!confirm("Remove the key from this phone? The app goes back to watching only.")) return;
+  key = ""; try { localStorage.removeItem("poe2-key"); } catch (e) {}
+  showKeyState(); renderPC();
+};
+$("rSend").onclick = async () => {
+  const text = $("rText").value.replace(/\s+/g, " ").trim();
+  if (text.length < 3) { alert("Describe the build you want (at least 3 characters)."); return; }
+  const lvl = Math.round(+$("rLevel").value);
+  if (!(lvl >= 1 && lvl <= 100)) { alert("The level must be 1 to 100."); return; }
+  const cap = $("rCap").value === "none" ? null : +$("rCap").value;
+  const run = { text: text.slice(0, 300), level: lvl, top: +$("rTop").value, price_cap: cap, max_buttons: $("rBtn").value, leveling: $("rLvl").checked };
+  $("rSend").disabled = true;
+  const ok = await send("run", { run }, text);
+  $("rSend").disabled = false;
+  if (ok) { closeSheets(); $("rText").value = ""; }
+};
+
 loadLayout().then(() => { if (last) render(last, true); });
 refresh();
+loadStatus().then(renderPC);
 </script>
 </body>
 </html>
