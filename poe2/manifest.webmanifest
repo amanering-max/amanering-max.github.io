@@ -1,0 +1,17 @@
+{
+  "id": "/poe2/",
+  "name": "PoE2 Optimizer",
+  "short_name": "PoE2 Opt",
+  "description": "Watch your PoE2 Build Optimizer's runs from your phone.",
+  "start_url": "/poe2/?app=1",
+  "scope": "/poe2/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    { "src": "/poe2/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/poe2/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/poe2/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

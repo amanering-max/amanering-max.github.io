@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PoE2 Optimizer</title>
+<link rel="manifest" href="/poe2/manifest.webmanifest">
+<link rel="icon" href="/poe2/icon-192.png">
+<link rel="apple-touch-icon" href="/poe2/icon-192.png">
+<meta name="theme-color" content="#070b12">
+<style>
+:root {
+  --bg: #070b12; --card: #0e1522; --card2: #121b2b; --line: #1d2a3f; --text: #e6edf7; --muted: #8fa1bd;
+  --cyan: #2ee6ff; --amber: #ffb547; --green: #39d98a; --red: #ff6b6b; --violet: #b69cff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  background: rgba(7, 11, 18, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top img { width: 28px; height: 28px; border-radius: 7px; }
+.top .t { font-weight: 650; letter-spacing: .2px; flex: 1; }
+.top .upd { color: var(--muted); font-size: 12.5px; text-align: right; }
+.btn { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 14px; }
+.btn:active { transform: scale(.97); }
+main { padding: 12px 12px 28px; max-width: 720px; margin: 0 auto; }
+.banner { margin: 10px 12px 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; }
+.banner.warn { background: rgba(255, 181, 71, .12); border: 1px solid rgba(255, 181, 71, .4); color: #ffd79a; }
+.banner.info { background: rgba(46, 230, 255, .08); border: 1px solid rgba(46, 230, 255, .3); color: #bdf6ff; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; }
+.card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.run { color: var(--green); background: rgba(57, 217, 138, .12); }
+.chip.run::before { animation: pulse 1.6s ease-in-out infinite; }
+.chip.pause { color: var(--amber); background: rgba(255, 181, 71, .12); }
+.chip.idle { color: var(--muted); background: rgba(143, 161, 189, .12); }
+.chip.done { color: var(--cyan); background: rgba(46, 230, 255, .12); }
+@keyframes pulse { 50% { opacity: .25; } }
+.run h1 { font-size: 19px; line-height: 1.25; margin: 10px 0 4px; }
+.stage { color: var(--muted); font-size: 13.5px; }
+.bar { position: relative; height: 12px; border-radius: 99px; background: #0a111c; border: 1px solid var(--line); overflow: hidden; margin: 14px 0 8px; }
+.bar .f1 { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #1fb8d1, var(--cyan)); border-radius: 99px; }
+.bar .f2 { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(46, 230, 255, .28) 0 6px, rgba(46, 230, 255, .12) 6px 12px);
+  animation: slide 1.2s linear infinite; background-size: 17px 17px; }
+@keyframes slide { to { background-position: 17px 0; } }
+.nums { font-size: 14px; }
+.nums b { font-size: 22px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.grid3 div { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.grid3 small { display: block; color: var(--muted); font-size: 11.5px; }
+.grid3 b { font-size: 15px; }
+.eta { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.lead { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.lead:first-of-type { border-top: 0; padding-top: 2px; }
+.rank { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--card2); color: var(--muted); flex: none; }
+.rank.r1 { background: rgba(255, 181, 71, .18); color: var(--amber); }
+.lead .nm { flex: 1; min-width: 0; }
+.lead .nm div:first-child { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lead .nm div:last-child { color: var(--muted); font-size: 12.5px; }
+.lead .sc { text-align: right; font-variant-numeric: tabular-nums; }
+.lead .sc b { font-size: 17px; }
+.lead .sc small { display: block; color: var(--muted); font-size: 11.5px; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 6px; margin-left: 4px; vertical-align: 1px; }
+.tag.deep { color: var(--green); background: rgba(57, 217, 138, .12); }
+.tag.live { color: var(--cyan); background: rgba(46, 230, 255, .1); }
+.tag.quick { color: var(--muted); background: rgba(143, 161, 189, .12); }
+.w { border-top: 1px solid var(--line); }
+.w:first-of-type { border-top: 0; }
+.w summary { list-style: none; display: flex; gap: 11px; align-items: center; padding: 9px 0; cursor: pointer; }
+.w summary::-webkit-details-marker { display: none; }
+.w canvas { width: 58px; height: 58px; border-radius: 50%; flex: none; background: radial-gradient(circle, #0c1a3c 0%, #050b1c 70%); border: 1px solid var(--line); }
+.w .info { flex: 1; min-width: 0; }
+.w .l1 { display: flex; gap: 8px; align-items: baseline; }
+.w .l1 .nm { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w .l1 .sc { font-variant-numeric: tabular-nums; color: var(--amber); font-weight: 700; }
+.w .ph { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w .ph2 { color: #6f819f; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w .more { padding: 0 0 12px 69px; font-size: 13px; }
+.spark { width: 100%; height: 36px; display: block; margin: 2px 0 8px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.gear { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
+.gear span:nth-child(odd) { color: var(--muted); }
+.r-UNIQUE { color: #e8a15e; } .r-RARE { color: #f3e37c; } .r-MAGIC { color: #8fa8ff; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tbl th { text-align: right; color: var(--muted); font-weight: 600; font-size: 11.5px; padding: 0 0 6px 6px; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; padding-left: 0; }
+.tbl td { text-align: right; padding: 6px 0 6px 6px; border-top: 1px solid var(--line); }
+.tbl td:first-child { max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--muted); }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+footer { color: var(--muted); font-size: 12.5px; text-align: center; padding: 6px 16px 18px; }
+footer a { color: var(--cyan); text-decoration: none; }
+#install { display: none; }
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="/poe2/icon-192.png" alt="">
+  <div class="t">PoE2 Optimizer</div>
+  <div class="upd" id="upd">Loading…</div>
+  <button class="btn" id="refresh" aria-label="Refresh">&#8635;</button>
+</div>
+<div id="banner"></div>
+<main>
+  <section class="card run" id="run">
+    <div class="empty">Loading the latest snapshot from your PC…</div>
+  </section>
+  <section class="card" id="leadCard" hidden>
+    <h2>Leading right now</h2>
+    <div id="lead"></div>
+  </section>
+  <section class="card" id="workCard" hidden>
+    <h2 id="workTitle">Workers</h2>
+    <div id="workers"></div>
+  </section>
+  <section class="card" id="quickCard" hidden>
+    <h2>Quick pass: best builds</h2>
+    <table class="tbl" id="quick"></table>
+  </section>
+  <section class="card" id="install">
+    <h2>Install</h2>
+    <p style="margin:0 0 10px">Put this on your home screen so it opens like an app.</p>
+    <button class="btn" id="installBtn">Install app</button>
+  </section>
+</main>
+<footer>
+  Your PC sends a snapshot to GitHub every 10 minutes; this app checks for a new one every minute.
+  It only reads, so it can't change a run.<br>
+  <a href="/warroom/">Full War Room</a> · <a href="/warroom/study.html">Study</a>
+</footer>
+<script>
+"use strict";
+const DATA = "https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = v => (v === null || v === undefined || v === "" || isNaN(+v)) ? null : +v;
+const fmt = (v, d = 2) => num(v) === null ? "—" : (+v).toFixed(d);
+function big(v) {
+  v = num(v); if (v === null) return "—";
+  const a = Math.abs(v);
+  return a >= 1e9 ? (v / 1e9).toFixed(a >= 1e10 ? 0 : 1) + "B" : a >= 1e6 ? (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + "M" : a >= 1e3 ? (v / 1e3).toFixed(a >= 1e4 ? 0 : 1) + "k" : v.toFixed(0);
+}
+function dur(s) {
+  s = Math.max(0, Math.round(s));
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return d ? `${d} d ${h} h` : h ? `${h} h ${m} m` : `${m} m`;
+}
+function ago(s) { return s < 90 ? "just now" : s < 5400 ? Math.round(s / 60) + " min ago" : dur(s) + " ago"; }
+function when(t) {
+  const d = new Date(t * 1000), now = new Date();
+  const day = d.toDateString() === now.toDateString() ? "today" :
+    d.toDateString() === new Date(now.getTime() + 864e5).toDateString() ? "tomorrow" :
+    d.toLocaleDateString([], { weekday: "short" });
+  return day + " " + d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+/* ---- the passive tree (same layout file the War Room uses) ---- */
+let layout = null, bounds = null, base = null;
+const pos = {};
+function proj(x, y, size) {
+  const w = bounds.x1 - bounds.x0, h = bounds.y1 - bounds.y0, s = (size - 12) / Math.max(w, h);
+  return [6 + (x - bounds.x0) * s + (size - 12 - w * s) / 2, 6 + (y - bounds.y0) * s + (size - 12 - h * s) / 2];
+}
+async function loadLayout() {
+  try {
+    const r = await fetch(DATA + "tree-layout.json");
+    layout = await r.json();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const [i, x, y] of layout) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); pos[i] = [x, y]; }
+    bounds = { x0, y0, x1, y1 };
+    base = document.createElement("canvas"); base.width = base.height = 160;
+    const g = base.getContext("2d");
+    for (const [, x, y, t] of layout) {
+      const [px, py] = proj(x, y, 160);
+      g.fillStyle = t > 1 ? "rgba(147,165,195,.45)" : "rgba(99,116,154,.25)";
+      g.fillRect(px, py, t > 1 ? 1.6 : 1, t > 1 ? 1.6 : 1);
+    }
+  } catch (e) { layout = []; }
+}
+function drawTree(cv, nodes, tried) {
+  const g = cv.getContext("2d"); cv.width = cv.height = 160;
+  if (!layout || !layout.length) return;
+  g.drawImage(base, 0, 0);
+  g.fillStyle = "#ffb547"; g.shadowColor = "rgba(255,181,71,.8)"; g.shadowBlur = 3;
+  for (const id of nodes || []) { const p = pos[id]; if (p) { const [px, py] = proj(p[0], p[1], 160); g.fillRect(px - 1, py - 1, 2.2, 2.2); } }
+  const t = pos[tried];
+  if (t) {
+    const [px, py] = proj(t[0], t[1], 160);
+    g.shadowColor = "rgba(46,230,255,1)"; g.shadowBlur = 10; g.fillStyle = "#9cf5ff";
+    g.beginPath(); g.arc(px, py, 3.6, 0, 7); g.fill();
+  }
+}
+function spark(hist) {
+  if (!hist || hist.length < 2) return "";
+  const ys = hist.map(h => h[1]).filter(v => v > -1e6), lo = Math.min(...ys), hi = Math.max(...ys);
+  const t0 = hist[0][0], t1 = hist[hist.length - 1][0] || t0 + 1;
+  const pts = hist.map(([t, s]) => `${((t - t0) / Math.max(1, t1 - t0) * 296 + 2).toFixed(1)},${(33 - (s - lo) / Math.max(1e-6, hi - lo) * 29).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 300 36" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#2ee6ff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* ---- rendering ---- */
+const open = new Set();   // workers the user expanded stay expanded across refreshes
+function status(d) {
+  if (!d || !d.job) return ["idle", "No run"];
+  if (d.paused) return ["pause", "Paused"];
+  const tA = +d.totalA || 0, dA = +d.doneA || 0, tB = +d.totalB || 0, dB = +d.doneB || 0;
+  if (tB && dB >= tB && !(d.workers || []).some(w => w.label)) return ["done", "Finishing"];
+  if (tA && dA >= tA && !tB && !(d.workers || []).some(w => w.label)) return ["done", "Finishing"];
+  return ["run", "Running"];
+}
+function stageInfo(d) {
+  const tA = +d.totalA || 0, dA = +d.doneA || 0, tB = +d.totalB || 0, dB = +d.doneB || 0;
+  const running = (d.workers || []).filter(w => w.label).length;
+  if (tB || /stage 2/i.test(d.stage || "")) return { name: "Thorough builds · stage 2 of 2", done: dB, total: tB, running, prev: `${dA}/${tA}` };
+  return { name: tA ? "Quick pass · stage 1 of 2" : (d.stage || "Working"), done: dA, total: tA, running, prev: null };
+}
+function eta(d, st) {
+  if (!st.total || st.done >= st.total) return "";
+  const stageB = /stage 2/i.test(st.name);
+  const starts = (d.workers || []).filter(w => w.label && w.stage === (stageB ? "B" : "A")).map(w => +w.started).filter(Boolean);
+  const need = stageB ? 5 : 15;
+  if (st.done < need || !starts.length) {
+    return stageB ? "Each thorough build takes hours; a finish estimate shows here once " + need + " are done."
+                  : "A finish estimate shows here once " + need + " quick builds are done.";
+  }
+  const t0 = stageB ? Math.min(...starts) : (+d.started || Math.min(...starts));
+  const rate = st.done / Math.max(60, (+d.now) - t0);
+  const left = (st.total - st.done) / rate;
+  return `Rough finish for this stage: ${when(+d.now + left)} (about ${dur(left)} more).`;
+}
+function render(d, fresh) {
+  const [cls, txt] = status(d);
+  const age = Date.now() / 1000 - (+d.now || 0);
+  $("upd").textContent = d.now ? "Updated " + ago(age) : "";
+  let banner = "";
+  if (!fresh) banner = '<div class="banner info">Offline: showing the last snapshot this phone saved.</div>';
+  else if (age > 25 * 60) banner = `<div class="banner warn">No new snapshot for ${dur(age)}. Your PC may be asleep or off, or the optimizer is closed.</div>`;
+  $("banner").innerHTML = banner;
+
+  if (!d.job) {
+    $("run").innerHTML = `<span class="chip ${cls}">${txt}</span><h1>Nothing is running</h1>
+      <div class="stage">Start a run in the optimizer on your PC; it shows up here within about 10 minutes.</div>`;
+    ["leadCard", "workCard", "quickCard"].forEach(id => $(id).hidden = true);
+    return;
+  }
+  const st = stageInfo(d), pct = st.total ? st.done / st.total * 100 : 0, rpct = st.total ? st.running / st.total * 100 : 0;
+  const mem = d.memory || {};
+  $("run").innerHTML = `
+    <span class="chip ${cls}">${txt}</span>
+    <h1>${esc(d.label || "Optimizer run")}</h1>
+    <div class="stage">${esc(st.name)}</div>
+    <div class="bar"><div class="f2" style="left:${pct}%;width:${Math.min(100 - pct, rpct)}%"></div><div class="f1" style="width:${pct}%"></div></div>
+    <div class="nums"><b>${st.done}</b> of ${st.total || "?"} done${st.running ? ` · ${st.running} running` : ""}</div>
+    <div class="grid3">
+      <div><small>${st.prev ? "Quick pass" : "Builds left"}</small><b>${st.prev ? esc(st.prev) + " ✓" : Math.max(0, st.total - st.done)}</b></div>
+      <div><small>Running since</small><b>${d.started ? esc(when(+d.started).replace(/^today /, "")) : "—"}</b></div>
+      <div><small>Free memory</small><b>${mem.freeMB ? (mem.freeMB / 1024).toFixed(1) + " GB" : "—"}</b></div>
+    </div>
+    <div class="eta">${esc(eta(d, st))}</div>`;
+
+  // leading right now: finished thorough scores, the running thorough builds' best so far, then quick scores
+  const rows = {};
+  for (const x of d.leaderboard || []) {
+    const s = num(x.b) !== null ? +x.b : num(x.a);
+    if (s === null) continue;
+    rows[x.label] = { label: x.label, score: s, kind: num(x.b) !== null ? "deep" : "quick", dps: x.dps, ehp: x.ehp, quick: x.a };
+  }
+  for (const w of d.workers || []) {
+    if (!w.label || num(w.best) === null) continue;
+    const r = rows[w.label];
+    if (!r || r.kind !== "deep") rows[w.label] = { label: w.label, score: +w.best, kind: "live", dps: w.dps, ehp: w.ehp, quick: r ? r.quick : null };
+  }
+  const lead = Object.values(rows).sort((a, b) => b.score - a.score).slice(0, 5);
+  $("leadCard").hidden = !lead.length;
+  $("lead").innerHTML = lead.map((r, i) => `
+    <div class="lead"><div class="rank ${i ? "" : "r1"}">${i + 1}</div>
+      <div class="nm"><div>${esc(r.label)}</div><div>DPS ${big(r.dps)} · EHP ${big(r.ehp)}${num(r.quick) !== null && r.kind !== "quick" ? ` · quick ${fmt(r.quick)}` : ""}</div></div>
+      <div class="sc"><b>${fmt(r.score)}</b><small>${r.kind === "deep" ? '<span class="tag deep">thorough</span>' : r.kind === "live" ? '<span class="tag live">thorough so far</span>' : '<span class="tag quick">quick pass</span>'}</small></div>
+    </div>`).join("");
+
+  // workers
+  const busy = (d.workers || []).filter(w => w.label).sort((a, b) => (+b.best || -1e9) - (+a.best || -1e9));
+  $("workCard").hidden = !busy.length;
+  $("workTitle").textContent = `Workers (${busy.length})`;
+  $("workers").innerHTML = busy.map(w => {
+    const k = esc(w.key || w.label), ph = String(w.phase || w.progress || "Starting").replace(/^Thorough search: /, "");
+    const gear = (w.gear || []).map(g => `<span>${esc(g[0])}</span><span class="r-${esc(g[3])}">${esc(g[2] || g[1])}</span>`).join("");
+    const moved = num(w.lastMove) ? ago(+d.now - +w.lastMove) : "—";
+    return `<details class="w" data-k="${k}" ${open.has(w.key || w.label) ? "open" : ""}>
+      <summary><canvas data-i="${esc(w.idx)}"></canvas>
+        <div class="info"><div class="l1"><span class="nm">${esc(w.label)}</span><span class="sc">${fmt(w.best)}</span></div>
+          <div class="ph">${esc(ph)}</div><div class="ph2">${esc(w.progress || "")}</div></div></summary>
+      <div class="more">${spark(w.hist)}
+        <div class="kv"><span>Score now</span><span>${fmt(w.score)} (best ${fmt(w.best)})</span>
+          <span>DPS · EHP</span><span>${big(w.dps)} · ${big(w.ehp)}</span>
+          <span>Building for</span><span>${num(w.started) ? dur(+d.now - +w.started) : "—"}</span>
+          <span>Last improvement</span><span>${moved}</span>
+          <span>Passives</span><span>${(w.nodes || []).length}</span></div>
+        ${gear ? `<div class="gear">${gear}</div>` : ""}
+      </div></details>`;
+  }).join("");
+  const byIdx = {};
+  for (const w of busy) byIdx[String(w.idx)] = w;
+  document.querySelectorAll("#workers canvas").forEach(cv => { const w = byIdx[cv.dataset.i]; if (w) drawTree(cv, w.nodes, w.tried); });
+  document.querySelectorAll("#workers details").forEach(el => el.addEventListener("toggle", () => {
+    const k = el.dataset.k; el.open ? open.add(k) : open.delete(k);
+  }));
+
+  // quick pass table
+  const q = (d.leaderboard || []).filter(x => num(x.a) !== null).slice(0, 10);
+  $("quickCard").hidden = !q.length;
+  $("quick").innerHTML = `<tr><th>Build</th><th>Quick</th><th>Thorough</th><th>DPS</th><th>EHP</th></tr>` +
+    q.map(x => `<tr><td>${esc(x.label)}</td><td>${fmt(x.a)}</td><td>${num(x.b) !== null ? fmt(x.b) : '<span class="muted">…</span>'}</td><td>${big(x.dps)}</td><td>${big(x.ehp)}</td></tr>`).join("");
+}
+
+/* ---- data ---- */
+let last = null, busyFetch = false;
+async function refresh() {
+  if (busyFetch) return; busyFetch = true;
+  $("refresh").disabled = true;
+  try {
+    const r = await fetch(DATA + "live.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    last = d;
+    try { localStorage.setItem("poe2-last", JSON.stringify(d)); } catch (e) {}
+    render(d, true);
+  } catch (e) {
+    let d = last;
+    if (!d) { try { d = JSON.parse(localStorage.getItem("poe2-last") || "null"); } catch (e2) {} }
+    if (d) render(d, false);
+    else $("run").innerHTML = '<div class="empty">Couldn\'t reach GitHub. Check your connection and tap ↻.</div>';
+  } finally { busyFetch = false; $("refresh").disabled = false; }
+}
+$("refresh").onclick = refresh;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+setInterval(() => { if (last && last.now) $("upd").textContent = "Updated " + ago(Date.now() / 1000 - last.now); }, 15000);
+
+/* ---- install as an app ---- */
+let ev = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; $("install").style.display = "block"; });
+$("installBtn").onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $("install").style.display = "none"; };
+addEventListener("appinstalled", () => { $("install").style.display = "none"; });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/poe2/sw.js", { scope: "/poe2/" }).catch(() => {});
+
+loadLayout().then(() => { if (last) render(last, true); });
+refresh();
+</script>
+</body>
+</html>
