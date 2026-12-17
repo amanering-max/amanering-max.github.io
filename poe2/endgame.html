@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endgame · PoE2 Optimizer</title>
+<link rel="manifest" href="/poe2/manifest.webmanifest">
+<link rel="icon" href="/poe2/icon-192.png">
+<link rel="apple-touch-icon" href="/poe2/icon-192.png">
+<meta name="theme-color" content="#070b12">
+<style>
+:root { --bg: #070b12; --card: #0e1522; --card2: #121b2b; --line: #1d2a3f; --line2: #2f4260; --text: #e6edf7; --muted: #8fa1bd;
+  --cyan: #2ee6ff; --amber: #ffb547; --green: #39d98a; --red: #ff6b6b; --inset: #0b111c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  background: rgba(7, 11, 18, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top a.back { color: var(--text); text-decoration: none; border: 1px solid var(--line); background: var(--card2); border-radius: 10px; padding: 6px 11px; font-size: 14px; }
+.top .t { font-weight: 650; letter-spacing: .2px; flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px; padding: 7px 11px; font-size: 14px; }
+.btn:active { transform: scale(.97); }
+main { padding: 4px 12px 28px; max-width: 720px; margin: 0 auto; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; min-width: 0; }
+.sub { color: var(--muted); }
+.intro { margin: 12px 4px 0; font-size: 13.5px; }
+a { color: var(--cyan); }
+.chip { border: 1px solid var(--line); background: var(--card2); color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+button.small { padding: 5px 10px; font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 16px 24px; }
+/* one column on the phone */
+#view-endgame .eg-grid, #view-endgame .eg-grid3, #view-endgame .eg-war-grid { grid-template-columns: 1fr !important; gap: 0; }
+#view-endgame .eg-card { margin-top: 12px; }
+#view-endgame .eg-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#view-endgame .eg-kpi { padding: 8px; font-size: 12px; }
+#view-endgame .eg-kpi b { font-size: 18px; }
+#view-endgame .eg-table { font-size: 12.5px; }
+#view-endgame .eg-table th, #view-endgame .eg-table td { padding: 5px 5px; }
+#view-endgame .eg-head h3 { margin-bottom: 0; }
+#view-endgame #eg-targets li { cursor: default; }
+#view-endgame button { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 10px; padding: 6px 11px; font: inherit; font-size: 14px; }
+#view-endgame button:active { transform: scale(.97); }
+#view-endgame .eg-filter .chip { padding: 4px 10px; font-size: 12.5px; border-radius: 999px; color: var(--muted); }
+</style>
+<style id="endgame-css">
+#view-endgame .eg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+#view-endgame .eg-grid3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+#view-endgame .eg-card { margin-top: 16px; }
+#view-endgame .eg-card h3 { margin: 0 0 10px; font-size: 16px; letter-spacing: .2px; }
+#view-endgame .eg-card h4 { margin: 4px 0 8px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+#view-endgame .eg-list, #view-endgame .eg-steps { margin: 0; padding-left: 18px; line-height: 1.5; }
+#view-endgame .eg-list li, #view-endgame .eg-steps li { margin: 0 0 7px; }
+#view-endgame .eg-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+#view-endgame .eg-head .spacer { flex: 1; }
+#view-endgame .eg-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+#view-endgame .eg-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--inset, #0f1624); }
+#view-endgame .eg-kpi b { font-size: 20px; } #view-endgame .eg-kpi .nm { font-weight: 600; }
+#view-endgame .eg-kpi .bar { height: 6px; border-radius: 3px; background: var(--line); margin: 8px 0 6px; overflow: hidden; }
+#view-endgame .eg-kpi .bar i { display: block; height: 100%; }
+#view-endgame .eg-war-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; }
+@media (max-width: 1100px) { #view-endgame .eg-war-grid { grid-template-columns: 1fr; } }
+#view-endgame .eg-mapbox svg { width: 100%; height: auto; display: block; background: var(--inset, #0f1624); border: 1px solid var(--line); border-radius: 12px; }
+#view-endgame .eg-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin-top: 8px; align-items: center; }
+#view-endgame .eg-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+#view-endgame .f-E { background: #60a5fa; } #view-endgame .f-M { background: #fbbf24; } #view-endgame .f-K { background: #f87171; }
+#view-endgame .eg-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+#view-endgame .eg-pick button { margin-right: 6px; }
+#view-endgame .eg-pick button.on { outline: 2px solid var(--cyan, #38e1ff); }
+#view-endgame #eg-targets { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; }
+#view-endgame #eg-targets li { margin-bottom: 6px; cursor: pointer; }
+#view-endgame #eg-targets li:hover { color: var(--cyan, #38e1ff); }
+#view-endgame .eg-note { font-size: 12.5px; margin: 10px 0 0; }
+#view-endgame .eg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-endgame .eg-table th, #view-endgame .eg-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#view-endgame .eg-table th { color: var(--muted); font-weight: 600; }
+#view-endgame .eg-table td.n { text-align: right; white-space: nowrap; }
+#view-endgame .eg-best { margin: 0 0 10px; }
+#view-endgame .eg-best b { display: block; margin-bottom: 2px; }
+#view-endgame .eg-best ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+#view-endgame .eg-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2, #2f4260); color: var(--muted); margin-left: 4px; }
+#view-endgame .eg-tag.hot { color: var(--amber, #ffb547); border-color: var(--amber, #ffb547); }
+#view-endgame details.eg-all { margin-top: 14px; }
+#view-endgame details.eg-all summary { cursor: pointer; color: var(--cyan, #38e1ff); font-weight: 600; }
+#view-endgame .eg-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+#view-endgame .eg-filter .chip.on { color: var(--text); border-color: var(--cyan, #38e1ff); }
+#view-endgame .eg-src a { color: var(--cyan, #38e1ff); }
+#view-endgame circle.hl { stroke: #fff; stroke-width: 2.5; }
+</style>
+</head>
+<body>
+<div class="top">
+  <a class="back" href="/poe2/" aria-label="Back to the runs">&#8249; Runs</a>
+  <div class="t">Endgame</div>
+</div>
+<main>
+
+    <section class="view" id="view-endgame">
+      <p class="sub intro">Conquerors of Wraeclast, the 1.0 league: what it gives your builds, how to farm it, and the castle war. Researched 17 Dec 2026; sources at the bottom.</p>
+      <div class="eg-grid">
+        <section class="card eg-card">
+          <h3>The short version</h3>
+          <ul class="eg-list">
+            <li><b>Castles.</b> The player who holds a castle gets a large item rarity bonus, and the rest of that faction a smaller one. GGG hasn't published the numbers, and the bonus goes with the castle when it is lost.</li>
+            <li><b>Hunting Grounds.</b> The maps around each castle carry special loot modifiers. You can only run them while your faction holds that castle.</li>
+            <li><b>Commanders.</b> Up to three, freed in the league's endgame storyline. They run your Waystones in real time, even while you're offline.</li>
+            <li><b>Reforging.</b> A Bloodvial turns one suffix into a league-only Bloodforged modifier (66 kinds in the 1.0 game files). Forgemarks turn modifiers you choose into random fractured ones.</li>
+          </ul>
+        </section>
+        <section class="card eg-card">
+          <h3>For your farm build</h3>
+          <ol class="eg-steps">
+            <li><b>Finish the league's endgame storyline.</b> It unlocks the castle war, the rarity bonus and your commanders (Althea, Vandros and Castrian, freed from the vaults of Rathmire, Lazarin and Morukoa).</li>
+            <li><b>Faction.</b> GGG published no faction bonuses. For farming, the faction holding the most castles gives you the most Hunting Grounds: <span id="eg-biggest">Ezomyte</span> today. Players report that a smaller faction gets relatively more from each castle, and that you can switch after the storyline (neither confirmed by GGG).</li>
+            <li><b>Hold a castle</b> for the personal rarity bonus. Pick a weakly held enemy castle next to your faction's land (the war table below sorts them) and use a Mark of Silas first: its Blood Moon drains the castle's garrison.</li>
+            <li><b>Run your faction's Hunting Grounds.</b> GGG's 15 Dec changes: Bloodbound Feeder adds much more loot and drops Bat Idols; Crimson Wildwood drops Waystones with other Hunting Ground modifiers already on them; Lattices of Blood essences get vampiric modifiers; Bloodbound Rogues drop two new amulet bases (1.5-3% life regenerated per second; 5-7% increased maximum life).</li>
+            <li><b>Keep all three commanders busy</b> with Waystones and troops while you play. Since 15 Dec endgame units cost half the Gold, each endgame Conquerors mission ends with a Gold cache for the map owner, and Recruitment Outposts on the Atlas offer Veteran (+50% army power) and Elite (+100%) troops.</li>
+            <li><b>Your rarity target.</b> The farm searches aim for 150% item rarity from gear; castle rarity comes on top. Once you hold castles, read your total rarity in game and tell me: the optimizer will be able to count it (planned), so your gear can carry more damage and defence instead.</li>
+          </ol>
+        </section>
+      </div>
+
+      <section class="card eg-card eg-war">
+        <div class="eg-head"><h3>The castle war right now</h3><span class="sub" id="eg-war-at"></span><span class="spacer"></span><button class="btn small" id="eg-refresh">Refresh</button></div>
+        <div class="eg-kpis" id="eg-kpis"></div>
+        <div class="eg-war-grid">
+          <div class="eg-mapbox"><svg id="eg-map" role="img" aria-label="Castles on the Atlas by faction"></svg>
+            <div class="eg-legend"><span><i class="f-E"></i>Ezomyte</span><span><i class="f-M"></i>Maraketh</span><span><i class="f-K"></i>Karui</span><span class="sub">Size: commanders stationed. Brightness: strength (GGG's "relative strength", 0-100%). Lines: neighbouring castles. Positions: GGG's Atlas blocks.</span></div>
+          </div>
+          <div class="eg-targets">
+            <div class="eg-pick"><span class="sub">Your faction</span><div id="eg-fac"></div></div>
+            <h4>Weakest enemy castles next to your faction</h4>
+            <ol id="eg-targets"></ol>
+            <p class="sub eg-note" id="eg-war-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card eg-card">
+        <h3>Reforging: what's worth it for your Duelist</h3>
+        <div class="eg-grid eg-grid3">
+          <div>
+            <h4>How it works</h4>
+            <ul class="eg-list">
+              <li><b>Bloodvial:</b> on a rare, unequipped item, turns one suffix you choose into a Bloodmark. Reforging at Varric's bench turns it into one random Bloodforged modifier from that vial's list for the item. One per item; suffixes only; modifier level 65.</li>
+              <li><b>Forgemarks:</b> mark any modifiers, reforge once, and each mark becomes a random fractured modifier from the item's normal pool. Greater and Perfect materials raise the minimum modifier level to 35 and 50. An item with any fractured modifier can't be Forgemarked again; desecrated modifiers can't be fractured.</li>
+              <li><b>Upgrading Forgemarks</b> (Crimson Copper, Leather, Silver) raise a modifier one tier, only in Acts 1-2 on items up to level 35.</li>
+              <li><b>Odds:</b> the weights aren't public. If they were equal, a sword's 4 results would come 1 time in 4, and a belt's +1 Charm Slot 1 time in 8.</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Best for your builds</h4>
+            <div id="eg-best"></div>
+          </div>
+          <div>
+            <h4>Prices now <span class="sub" id="eg-price-at"></span></h4>
+            <table class="eg-table" id="eg-prices"></table>
+          </div>
+        </div>
+        <details class="eg-all"><summary>All 66 Bloodforged modifiers, from the 1.0 game files</summary>
+          <div class="eg-filter" id="eg-filter"></div>
+          <table class="eg-table" id="eg-mods"></table>
+        </details>
+      </section>
+
+      <section class="card eg-card">
+        <h3>What the optimizer does with this</h3>
+        <ul class="eg-list">
+          <li><b>Now:</b> builds are scored without Bloodforged modifiers, castle rarity or Hunting Ground modifiers, and the league's 14 trigger skills (Impaling Blade, Crater, Moonbeams and the rest) have no rules yet. That includes both Duelist runs.</li>
+          <li><b>Planned after the Duelist runs</b> (on the tracker): Bloodforged modifiers as a gear option, one per item, costed from the vial's poe.ninja price so the price limit counts it (INF-30); rules for the 14 trigger skills so the search can value them (INF-31); a "rarity from outside your gear" setting for castle bonuses (APP-05).</li>
+          <li><b>Live castle war on this phone:</b> your PC sends GGG's castle data here every 10 minutes while the optimizer app runs (account names left out). That starts with the app's next update, after the clear/boss run; until then this page shows the snapshot taken when it was built.</li>
+        </ul>
+      </section>
+
+      <section class="card eg-card eg-src">
+        <h3>Sources</h3>
+        <ul class="eg-list">
+          <li>GGG: <a href="https://pathofexile2.com/news/13210" target="_blank" rel="noopener">Conquerors of Wraeclast API</a> (16 Dec) and the API itself, <a href="https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast" target="_blank" rel="noopener">endgame-castles</a> (castles, factions, strength, commanders, neighbours, flags; account names are left out here).</li>
+          <li>GGG: <a href="https://pathofexile2.com/news/11223" target="_blank" rel="noopener">Full Release, What We Are Working On</a> (15 Dec: Gold costs halved, Gold caches, Veteran and Elite troops, Hunting Ground changes).</li>
+          <li>Castles, factions, commanders: <a href="https://metaroad.gg/poe2/walkthroughs/poe2-conquerors-of-wraeclast-league-guide" target="_blank" rel="noopener">MetaRoad league guide</a>, <a href="https://www.poe-vault.com/poe2/guides/conquerors-of-wraeclast" target="_blank" rel="noopener">PoE-Vault guide</a>, <a href="https://pathofexile.gg/conquerors-of-wraeclast-castle-war-guide/" target="_blank" rel="noopener">pathofexile.gg castle war guide</a>.</li>
+          <li>Reforging: <a href="https://poe2craft.com/codex/forgemarks" target="_blank" rel="noopener">poe2craft Forgemarks codex</a>, <a href="https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/" target="_blank" rel="noopener">ConquestCapped Reforging guide</a>, <a href="https://orbwise.org/kb/e/Metadata/Items/Currency/ConquerorsReforgeVampireJewellery?lang=en" target="_blank" rel="noopener">Orbwise: Bloodvial of Sevira</a>.</li>
+          <li>Prices: poe.ninja's economy API (exchange overview, Forgemarks &amp; Bloodmarks, Conquerors of Wraeclast league; <a href="https://poe.ninja/docs/api" target="_blank" rel="noopener">API rules</a>).</li>
+          <li>Modifier texts and item types: the 1.0 game files (Mods table, the 70 "of Blood" league modifiers; 66 can appear on items) with Path of Building 0.26.0's English wording.</li>
+        </ul>
+      </section>
+    </section>
+
+</main>
+<footer>Not affiliated with or endorsed by Grinding Gear Games.</footer>
+<script id="endgame-js">
+(() => {
+  const D = {"castles":[[0,-2,12,"E",0.763,29,"2026-12-14T12:56:54Z",[34,43,68,77],[]],[1,-8,14,"M",0.442,6,"2026-12-15T01:01:22Z",[91,50],[]],[2,7,10,"M",0.777,14,"2026-12-17T04:59:18Z",[9,85,26,67,22],[]],[3,-14,3,"K",0.632,3,"2026-12-16T12:39:34Z",[23,90,28,58,45],[]],[4,8,4,"K",0,102,"2026-12-15T10:33:41Z",[7,93,31,10,42],[]],[5,11,13,"M",0.837,1,"2026-12-16T16:29:43Z",[82,76,85,67,96,38],[]],[6,-12,10,"E",0.407,5,"2026-12-15T07:39:14Z",[73,89,12,40],[]],[7,7,4,"E",0.878,62,"2026-12-17T05:02:22Z",[4,10,93,8],[]],[8,6,1,"E",1,543,"2026-12-15T19:09:29Z",[18,7],[]],[9,6,8,"E",1,36,"2026-12-13T23:38:46Z",[10,2,26],[]],[10,6,6,"E",0.472,104,"2026-12-15T08:20:52Z",[9,7,4,75],[]],[11,-12,14,"K",0.006,2,"2026-12-15T21:24:49Z",[89,12,91],[]],[12,-13,12,"E",0.404,2,"2026-12-15T05:42:51Z",[89,11,6],[]],[13,12,9,"E",0.805,2,"2026-12-17T08:49:26Z",[22,24,38,67,52,27],[]],[14,20,2,"E",1,1,"2026-12-15T14:56:14Z",[80],[]],[15,14,0,"M",1,6,"2026-12-14T03:46:38Z",[72],[]],[16,-10,18,"M",0.87,1,"2026-12-15T12:39:43Z",[50,32,81],[]],[17,-16,14,"E",1,1,"2026-12-15T20:50:19Z",[61],[]],[18,4,2,"E",1,6384,"2026-12-13T07:46:27Z",[8],[]],[19,-17,1,"E",0.752,7,"2026-12-15T00:09:49Z",[45,51],[]],[20,-22,2,"E",0.838,2,"2026-12-15T04:11:55Z",[54,51,78,39],[]],[21,-5,10,"E",0.723,31,"2026-12-14T05:40:58Z",[56,34,60],[]],[22,10,9,"E",0.73,5,"2026-12-17T05:46:47Z",[13,67,27,85,2],[]],[23,-11,3,"K",0.432,10,"2026-12-16T04:34:34Z",[90,95,63,3,66],[]],[24,13,7,"M",0.23,2,"2026-12-14T03:12:31Z",[52,13,53,27,42,46],[]],[25,-5,20,"M",0.826,1,"2026-12-14T22:40:47Z",[33,81,71,49,86],[]],[26,4,10,"E",1,37,"2026-12-14T07:28:21Z",[2,9,55],[]],[27,11,6,"K",0,13,"2026-12-14T06:23:09Z",[42,53,24,22,13,52],[]],[28,-16,5,"K",0.274,2,"2026-12-16T09:25:54Z",[70,58,45,3,97],[]],[29,17,11,"M",0.132,2,"2026-12-15T10:38:11Z",[99,84,41],[]],[30,-6,4,"K",1,146,"2026-12-13T10:08:09Z",[62,59,63,57,95,79],[]],[31,10,2,"E",0.372,25,"2026-12-16T10:08:24Z",[93,4,42],[]],[32,-11,19,"M",0.877,1,"2026-12-16T05:29:21Z",[16,50],[]],[33,-5,18,"M",1,2,"2026-12-14T09:41:41Z",[25,81,71,49],[]],[34,-4,12,"K",0,15,"2026-12-13T21:28:27Z",[0,21],[]],[35,7,15,"E",1,2,"2026-12-15T03:44:15Z",[83,87,74,65,88],[]],[36,12,17,"M",0.665,4,"2026-12-15T23:01:05Z",[88,76],[]],[37,0,17,"M",0.699,6,"2026-12-14T16:59:08Z",[77,44,49],[]],[38,13,11,"M",0.551,2,"2026-12-14T09:57:40Z",[96,82,13,5,67],[]],[39,-21,4,"E",0.838,3,"2026-12-16T03:11:42Z",[94,78,20,51],[]],[40,-15,9,"M",0.556,1,"2026-12-15T15:59:57Z",[47,58,6],[]],[41,17,8,"K",0,2,"2026-12-14T17:46:04Z",[99,46,29,52],[]],[42,11,5,"M",0.271,3,"2026-12-16T14:55:39Z",[53,27,24,93,31,4,52],[]],[43,-1,10,"E",1,55,"2026-12-13T15:58:19Z",[68,0,55,48],[]],[44,0,19,"M",0.341,2,"2026-12-14T23:06:22Z",[49,37,86,71,69],[]],[45,-17,3,"K",0,1,"2026-12-14T21:36:00Z",[19,70,28,78,3,51],[]],[46,16,6,"M",0.548,0,"2026-12-15T05:09:26Z",[41,52,24],[]],[47,-16,10,"E",0.893,1,"2026-12-16T15:18:55Z",[40,61],[]],[48,1,8,"E",1,149,"2026-12-14T01:58:37Z",[55,68,75,43],[]],[49,-2,19,"M",0.823,2,"2026-12-14T20:13:50Z",[71,44,86,37,33,25],[]],[50,-9,17,"M",0.984,1,"2026-12-17T10:01:18Z",[16,81,32,91,1],[]],[51,-20,1,"E",0.42,3,"2026-12-15T09:28:59Z",[54,78,20,19,39,45],[]],[52,14,7,"K",0.222,1,"2026-12-16T19:52:44Z",[24,46,53,13,27,41,42],[]],[53,12,5,"M",0.273,5,"2026-12-14T02:29:14Z",[42,27,24,52],[]],[54,-22,1,"E",0.839,1,"2026-12-15T03:20:07Z",[20,51,78],[]],[55,1,10,"E",1,40,"2026-12-14T02:44:02Z",[48,43,68,26],[]],[56,-6,9,"E",0.925,36,"2026-12-13T14:26:00Z",[21,57,60],[]],[57,-7,7,"K",0.959,0,"2026-12-17T11:30:54Z",[56,64,59,30,60],[]],[58,-14,6,"M",0.225,5,"2026-12-15T07:19:09Z",[28,66,40,70,3],[]],[59,-8,5,"K",0,16,"2026-12-13T12:44:28Z",[63,64,30,95,57,62],[]],[60,-8,10,"E",0.888,10,"2026-12-14T04:21:13Z",[56,73,21,57],[]],[61,-18,12,"E",1,0,"2026-12-15T19:26:57Z",[47,17],[]],[62,-6,3,"K",0.683,191,"2026-12-14T21:44:41Z",[30,59,98,95,92,63],[]],[63,-9,4,"K",0,14,"2026-12-13T22:34:15Z",[95,59,64,23,30,62,98],[]],[64,-9,6,"M",0.68,13,"2026-12-17T04:28:53Z",[59,63,57,66,73,95],[]],[65,8,18,"E",1,3,"2026-12-15T10:08:12Z",[87,88,83,35],[]],[66,-12,6,"M",0.63,9,"2026-12-14T06:43:06Z",[58,64,23],[]],[67,10,11,"M",0.887,2,"2026-12-17T04:18:05Z",[85,22,5,13,82,2,38],[]],[68,-1,9,"E",1,67,"2026-12-13T15:27:04Z",[43,48,55,0],[]],[69,3,19,"E",0.704,2,"2026-12-14T23:28:13Z",[44],[]],[70,-17,5,"E",0.849,2,"2026-12-17T07:06:36Z",[28,97,45,58,94],[]],[71,-3,20,"M",0.823,0,"2026-12-15T17:11:19Z",[86,49,25,44,33],[]],[72,15,3,"M",1,3,"2026-12-14T11:22:57Z",[15],[]],[73,-10,9,"E",0.972,11,"2026-12-14T17:19:25Z",[6,60,64],[]],[74,5,15,"E",1,4,"2026-12-14T12:08:52Z",[35,87,83],[]],[75,3,6,"E",1,395,"2026-12-13T21:50:52Z",[48,10],[]],[76,11,14,"M",0.521,0,"2026-12-16T16:00:22Z",[5,82,88,85,96,83,36],[]],[77,-1,15,"E",0.663,9,"2026-12-14T15:41:05Z",[37,0],[]],[78,-20,3,"M",0,3,"2026-12-16T04:50:00Z",[39,94,51,20,54,45],[]],[80,21,4,"E",1,0,"2026-12-15T12:44:12Z",[14],[]],[81,-7,19,"M",0.866,2,"2026-12-14T10:30:03Z",[25,33,16,50],[]],[82,12,13,"M",0.652,2,"2026-12-16T11:03:06Z",[5,76,96,38,67,85],[]],[83,8,15,"E",0.836,6,"2026-12-15T02:44:38Z",[35,87,88,65,74,76,85],[]],[84,17,13,"E",0.817,2,"2026-12-17T00:57:35Z",[29,96],[]],[85,9,12,"M",0.917,0,"2026-12-17T07:38:42Z",[67,5,76,2,82,22,83],[]],[86,-2,21,"E",0,5,"2026-12-16T01:50:45Z",[71,49,44,25],[]],[87,7,17,"E",1,2,"2026-12-15T06:36:16Z",[65,35,83,88,74],[]],[88,10,16,"E",0.611,1,"2026-12-16T00:09:04Z",[83,36,76,65,87,35],[]],[89,-12,12,"E",0.961,2,"2026-12-17T05:17:49Z",[12,11,6],[]],[90,-12,1,"M",0.867,4,"2026-12-17T04:16:05Z",[23,3],[]],[91,-9,14,"E",0.093,3,"2026-12-15T06:04:48Z",[1,11,50],[]],[92,-5,0,"M",1,1492,"2026-12-13T15:50:10Z",[62,98],[]],[93,9,3,"M",0.398,37,"2026-12-16T05:36:37Z",[31,4,7,42],[]],[94,-20,5,"E",0.57,1,"2026-12-15T19:55:06Z",[39,78,97,70],[]],[95,-9,3,"K",0,8,"2026-12-14T00:10:29Z",[63,59,98,23,62,30,64],[]],[96,14,13,"M",1,208,"2026-12-14T07:06:09Z",[82,38,5,84,76],[]],[97,-18,7,"E",1,269,"2026-12-15T03:32:59Z",[70,28,94],[]],[98,-8,1,"K",0.273,40,"2026-12-13T14:47:52Z",[95,62,92,63],[]],[99,18,9,"K",1,125,"2026-12-15T11:51:23Z",[41,29],[]]],"castlesAt":"2026-12-17T13:09:50Z","bloodforged":[{"id":"ConquerorsTrapExtractAdditionalImpale1","text":"(25-40)% Surpassing chance to extract an additional Impale","items":["Trap tool"],"vial":"Komaki"},{"id":"ConquerorsMarakethRingWindSkillLevel1","text":"+1 to Level of all Wind Skill Gems","items":["Ring"],"vial":"Rithva"},{"id":"ConquerorsMarakethRingEnemyStormElementalResistance1","text":"Enemies in your Storms have -(15-25)% to all Elemental Resistances","items":["Ring"],"vial":"Rithva"},{"id":"ConquerorsMarakethRingSkillSpeedInStorm1","text":"(10-12)% increased Skill Speed while in Storm Skills you use yourself","items":["Ring"],"vial":"Rithva"},{"id":"ConquerorsMarakethRingBreakArmourOnStun1","text":"Break (10-25)% of Armour on Heavy Stunning an Enemy","items":["Ring"],"vial":"Rithva"},{"id":"ConquerorsMarakethRingReservationEfficiency1","text":"(5-10)% increased Reservation Efficiency of Skills","items":["Ring"],"vial":"Rithva"},{"id":"ConquerorsAmuletUnleash1","text":"Grants Skill: Unleash","items":["Amulet"],"vial":"Sevira"},{"id":"ConquerorsAmuletImpurty1","text":"Grants Skill: Impurity","items":["Amulet"],"vial":"Sevira"},{"id":"ConquerorsAmuletSpellslinger1","text":"Grants Skill: Spellslinger","items":["Amulet"],"vial":"Rithva"},{"id":"ConquerorsAmuletSigilOfPower1","text":"Grants Skill: Sigil of Power","items":["Amulet"],"vial":"Rithva"},{"id":"ConquerorsAmuletBloodGroundBoost1","text":"Skills which can be boosted by Elemental Ground Surfaces can also be Boosted by Blood Ground","items":["Amulet"],"vial":"Sevira"},{"id":"ConquerorsAmuletOpeningStrikeLeech1","text":"Opening Blows Leech 1% of Physical Attack Damage as Life","items":["Amulet"],"vial":"Sevira"},{"id":"ConquerorsAmuletBlindOnWarcry1","text":"Warcries inflict Blind","items":["Amulet"],"vial":"Rithva"},{"id":"ConquerorsAmuletGainDarknessChaosSkills1","text":"Gain 1 Darkness on Hit with Chaos Skills","items":["Amulet"],"vial":"Sevira"},{"id":"ConquerorsAmuletWarcrySkillLevels1","text":"+(2-3) to Level of all Warcry Skill Gems","items":["Amulet"],"vial":"Rithva"},{"id":"ConquerorsHelmetVampireShrines1","text":"Shrine Buffs you gain become Vampiric Shrine Buffs","items":["Helmet"],"vial":"Eldra"},{"id":"ConquerorsHelmetReducedCurseDuration1","text":"Curse Skills: -30% to +50% Skill Effect Duration (the range as the game files give it)","items":["Helmet"],"vial":"Eldra"},{"id":"ConquerorsHelmetGainGloryOnWarcry1","text":"Skills generate (3-5) Glory when you Warcry","items":["Helmet"],"vial":"Eldra"},{"id":"ConquerorsDaggerEngulfInDarknessChaosSkills1","text":"Trigger Engulf In Darkness on Hit with Chaos Skills","items":["Dagger"],"vial":"Komaki"},{"id":"ConquerorsDaggerAmbushingCorruptedBlood1","text":"Ambushing Hits inflict Corrupted Blood equal to (30-50)% of Damage","items":["Dagger"],"vial":"Komaki"},{"id":"ConquerorsSwordVampiricSandDisks1","text":"Your Sand Disks are Vampiric / Trigger Blood Pool when your Sand Disks expire","items":["Sword"],"vial":"Komaki"},{"id":"ConquerorsSpearCorruptedBlood1","text":"Inflicts Corrupted Blood equal to (25-35)% of Physical Hit Damage","items":["Spear"],"vial":"Komaki"},{"id":"ConquerorsCasterPhysicalSpellsInflictBleed1","text":"Physical Spell Hits inflict Bleeding","items":["Wand","Staff"],"vial":"Komaki"},{"id":"ConquerorsTalismanAllFormsLunarBlessing1","text":"Lunar Blessing remains active in Bear and Wyvern Forms","items":["Talisman"],"vial":"Komaki"},{"id":"ConquerorsTalismanAllFormsWalkingCalamity1","text":"Walking Calamity remains active in Werewolf and Wyvern Forms","items":["Talisman"],"vial":"Komaki"},{"id":"ConquerorsMeleeStrikesSplash1","text":"Strikes deal Splash Damage","items":["Mace","Talisman","Sword","Spear","Quarterstaff"],"vial":"Komaki"},{"id":"ConquerorsMaceSlamsInflictImpales1","text":"Impales (1-2) times on Hit with Slam Skills","items":["Mace"],"vial":"Komaki"},{"id":"ConquerorsCrossbowMergingProjectiles1","text":"(15-25)% chance to double Projectiles of Merging Skills","items":["Crossbow"],"vial":"Komaki"},{"id":"ConquerorsCrossbowLastBoltBleeds1","text":"The final bolt of Crossbow Attacks inflicts Bleeding on Hit","items":["Crossbow"],"vial":"Komaki"},{"id":"ConquerorsBowPoisonOnHit1","text":"Always Poison on Hit with Attacks","items":["Bow"],"vial":"Komaki"},{"id":"ConquerorsBowNaturesArchonOnOvergrow1","text":"(20-30)% chance to gain Nature's Archon when your Plants Overgrow","items":["Bow"],"vial":"Komaki"},{"id":"ConquerorsBowAttacksRepeat1","text":"Repeatable Attacks have (15-25)% chance to Repeat an additional time","items":["Bow"],"vial":"Komaki"},{"id":"ConquerorsQuarterstaffFreezeConsumption1","text":"Freeze you inflict can be Consumed +1 times before being removed","items":["Quarterstaff","Trap tool"],"vial":"Komaki"},{"id":"ConquerorsQuarterstaffDazeOnHitChance1","text":"(10-20)% chance to Daze on Hit","items":["Quarterstaff"],"vial":"Komaki"},{"id":"ConquerorsBodyArmourWitheringPresence1","text":"Grants Skill: Withering Presence","items":["Body armour"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourHeartOfIce1","text":"Grants Skill: Heart of Ice","items":["Body armour"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourImmuneToCorruptedBlood1","text":"Corrupted Blood cannot be inflicted on you","items":["Body armour"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourAvoidArmourBreak1","text":"100% reduced Armour Break taken","items":["Body armour with Armour"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourDexAppliesToEle1","text":"(10-15)% of Evasion Rating also grants Elemental Damage reduction","items":["Body armour with Evasion"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourManaRecoupFromEle1","text":"(15-20)% of Elemental Damage taken Recouped as Life","items":["Body armour with Energy Shield"],"vial":"Eldra"},{"id":"ConquerorsBodyArmourGainLifeAsEnergyShield1","text":"Gain (5-10)% of maximum Life as Extra maximum Energy Shield","items":["Body armour"],"vial":"Eldra"},{"id":"ConquerorsGlovesPinConsumption1","text":"Pinned you inflict on Rare or Unique targets can be Consumed +1 time before being removed","items":["Gloves"],"vial":"Eldra"},{"id":"ConquerorsGlovesCriticalCullingStrike1","text":"Critical Strikes have Culling Strike","items":["Gloves"],"vial":"Eldra"},{"id":"ConquerorsGlovesApplyHauntedOnBlind1","text":"Inflict Haunted for 6 seconds on Blinding an enemy","items":["Gloves"],"vial":"Eldra"},{"id":"ConquerorsGlovesBlindEffect1","text":"(40-50)% increased Blind Effect","items":["Gloves"],"vial":"Eldra"},{"id":"ConquerorsBootsDecompose1","text":"Grants Skill: Decompose","items":["Boots"],"vial":"Eldra"},{"id":"ConquerorsBootsImmuneToChill1","text":"Immune to Chill","items":["Boots"],"vial":"Eldra"},{"id":"ConquerorsBootsImmuneToFreeze1","text":"Cannot be Frozen","items":["Boots"],"vial":"Eldra"},{"id":"ConquerorsSceptrePuppetMasterEffect1","text":"(20-30)% increased Effect of Puppet Master","items":["Sceptre"],"vial":"Komaki"},{"id":"ConquerorsBeltPurityOfFire1","text":"Grants Skill: Purity of Fire","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltPurityOfIce1","text":"Grants Skill: Purity of Ice","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltPurityOfLightning1","text":"Grants Skill: Purity of Lightning","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltLeftRingEffect1","text":"(15-20)% increased bonuses gained from left Equipped Ring","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltRightRingEffect1","text":"(15-20)% increased bonuses gained from right Equipped Ring","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltMagebloodLegacy1","text":"Legacy of a utility flask (one of 14)","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltGrantsTriggerBloodNovaOnUsingLifeFlask1","text":"Trigger Blood Nova when you use a Life Flask","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsBeltAdditionalCharmSlot1","text":"+1 Charm Slot","items":["Belt"],"vial":"Sevira"},{"id":"ConquerorsGrantsTriggerToxicPustuleOnPoison1","text":"Trigger Toxic Pustule when you Poison an enemy","items":["Dagger","Bow"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerFleshChunksOnKill1","text":"Trigger Flesh Chunks on kill","items":["Sword","Talisman"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerImpalingBladeOnHeavyStun1","text":"Trigger Impaling Blade when you Heavy Stun an enemy","items":["Dagger","Sword"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerIceFragmentsOnHitVsFrozenEnemy1","text":"Trigger Ice Fragments when you Hit a Frozen enemy","items":["Spear","Crossbow","Quarterstaff"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerElementalDischargeOnConsumeIgnite1","text":"Trigger Elemental Discharge when you Consume Ignite","items":["Wand","Staff"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerAcceleratedGrowthOnDrench1","text":"Trigger Accelerated Growth when you Drench an enemy","items":["Staff","Wand"],"vial":"Komaki"},{"id":"ConquerorsGrantsSpendPowerChargeToTriggerMoonbeamOnHit1","text":"Spend a Power Charge if able when you Hit an enemy to Trigger Moonbeams","items":["Quarterstaff","Spear","Talisman"],"vial":"Komaki"},{"id":"ConquerorsGrantsSpendEnduranceChargeToTriggerCraterOnSlamLanding1","text":"Spend an Endurance Charge if able when you Slam to Trigger Crater","items":["Mace","Talisman"],"vial":"Komaki"},{"id":"ConquerorsGrantsTriggerSkitteringStoneOnSlam1","text":"Trigger Skittering Stone on Slam","items":["Mace","Talisman","Quarterstaff"],"vial":"Komaki"}],"prices":{"Bloodvial of Eldra":0.2546,"Bloodvial of Komaki":0.8007,"Bloodvial of Sevira":0.6105,"Auric Gold":1.5,"Bloodvial of Rithva":0.1164,"Sanguar Thread":0.0041,"Eternal Gold":3.23,"Incurable Hide":0.3518,"Scarlet Hide":0.0063,"Undying Hide":3.37,"Sanguar Resin":0.0186,"Crimson Iron":0.0071,"Sanguar Oil":0.0683,"Raw Bloodstone":0.1578,"Sanguine Iron":0.8544,"Sovereign Iron":3.34,"Vermilion Gold":0.0301},"exPerDiv":210.8,"pricesAt":"2026-12-17T13:12:00Z"};
+  const $e = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const FAC = { E: ["Ezomyte", "#60a5fa"], M: ["Maraketh", "#fbbf24"], K: ["Karui", "#f87171"] };
+  const ORDER = ["E", "M", "K"];
+  let castles = D.castles, castlesAt = D.castlesAt, mine = null, hl = null, fromPc = false;
+  try { mine = localStorage.getItem("eg-faction"); } catch (e) {}
+  const when = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
+  const ago = iso => { const s = (Date.parse(castlesAt) - Date.parse(iso)) / 1000; if (!(s >= 0)) return ""; if (s < 3600) return Math.round(s / 60) + " min"; if (s < 86400) return Math.round(s / 3600) + " h"; const n = Math.round(s / 86400); return n + (n === 1 ? " day" : " days"); };
+  const pct = v => Math.round(v * 100) + "%";
+
+  function byIdx() { const m = {}; castles.forEach(c => m[c[0]] = c); return m; }
+
+  function kpis() {
+    const t = Date.parse(castlesAt), box = $e("#eg-kpis");
+    const rows = ORDER.map(f => {
+      const cs = castles.filter(c => c[3] === f), n = cs.length;
+      const cmd = cs.reduce((a, c) => a + c[5], 0), str = n ? cs.reduce((a, c) => a + c[4], 0) / n : 0;
+      const fresh = cs.filter(c => t - Date.parse(c[6]) < 86400e3).length;
+      return { f, n, cmd, str, fresh };
+    });
+    const total = castles.length || 1;
+    box.innerHTML = rows.map(r => `<div class="eg-kpi"><div class="nm" style="color:${FAC[r.f][1]}">${FAC[r.f][0]}${mine === r.f ? ' <span class="eg-tag">yours</span>' : ""}</div>
+      <div><b>${r.n}</b> <span class="sub">of ${castles.length} castles</span></div>
+      <div class="bar"><i style="width:${r.n / total * 100}%;background:${FAC[r.f][1]}"></i></div>
+      <div class="sub">${r.cmd.toLocaleString()} commanders · strength ${pct(r.str)} on average · ${r.fresh} taken in the last 24 h</div></div>`).join("");
+    const big = rows.slice().sort((a, b) => b.n - a.n)[0];
+    if (big && $e("#eg-biggest")) $e("#eg-biggest").textContent = `${FAC[big.f][0]} (${big.n} of ${castles.length})`;
+    $e("#eg-war-at").textContent = `${fromPc ? "From your PC" : "Snapshot"}: GGG's castle API, ${when(castlesAt)}`;
+  }
+
+  function map() {
+    const svg = $e("#eg-map"); if (!svg) return;
+    const xs = castles.map(c => c[1]), ys = castles.map(c => c[2]);
+    const x0 = Math.min(...xs) - 1.5, x1 = Math.max(...xs) + 1.5, y0 = Math.min(...ys) - 1.5, y1 = Math.max(...ys) + 1.5;
+    const S = 24, W = (x1 - x0) * S, H = (y1 - y0) * S;
+    const px = x => (x - x0) * S, py = y => (y1 - y) * S;
+    const m = byIdx(), seen = new Set();
+    let lines = "", dots = "";
+    castles.forEach(c => c[7].forEach(j => {
+      const k = c[0] < j ? c[0] + "-" + j : j + "-" + c[0];
+      if (seen.has(k) || !m[j]) return; seen.add(k);
+      const d = m[j], cross = d[3] !== c[3];
+      lines += `<line x1="${px(c[1])}" y1="${py(c[2])}" x2="${px(d[1])}" y2="${py(d[2])}" stroke="${cross ? "#ffffff2e" : FAC[c[3]] ? FAC[c[3]][1] + "40" : "#ffffff20"}" stroke-width="${cross ? 1 : 1.6}"${cross ? ' stroke-dasharray="3 3"' : ""}/>`;
+    }));
+    castles.forEach(c => {
+      const f = FAC[c[3]] || ["?", "#999"], r = Math.min(15, 4.5 + Math.sqrt(c[5]) * 0.9), op = (0.3 + 0.7 * c[4]).toFixed(2);
+      const flags = (c[8] || []).length ? ` · ${c[8].join(", ").replace(/_/g, " ")}` : "";
+      dots += `<circle data-i="${c[0]}" cx="${px(c[1])}" cy="${py(c[2])}" r="${r.toFixed(1)}" fill="${f[1]}" fill-opacity="${op}" stroke="${(c[8] || []).length ? "#ff4d6d" : f[1]}" stroke-width="${(c[8] || []).length ? 3 : 1.2}"${hl === c[0] ? ' class="hl"' : ""}><title>Castle ${c[0]} · ${f[0]} · strength ${pct(c[4])} · ${c[5]} commander${c[5] === 1 ? "" : "s"} · taken ${when(c[6])}${flags}</title></circle>`;
+    });
+    svg.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
+    svg.innerHTML = lines + dots;
+  }
+
+  function picker() {
+    $e("#eg-fac").innerHTML = ORDER.map(f => `<button class="small${mine === f ? " on" : ""}" data-f="${f}" style="color:${FAC[f][1]}">${FAC[f][0]}</button>`).join("");
+    $e("#eg-fac").querySelectorAll("button").forEach(b => b.onclick = () => {
+      mine = b.dataset.f; try { localStorage.setItem("eg-faction", mine); } catch (e) {}
+      render();
+    });
+  }
+
+  function targets() {
+    const ol = $e("#eg-targets"), note = $e("#eg-war-note");
+    if (!mine) { ol.innerHTML = ""; note.textContent = "Pick your faction to list the weakest enemy castles next to your land."; return; }
+    const m = byIdx(), own = castles.filter(c => c[3] === mine);
+    const near = new Map();
+    own.forEach(c => c[7].forEach(j => { const d = m[j]; if (d && d[3] !== mine) near.set(j, (near.get(j) || 0) + 1); }));
+    castles.forEach(c => { if (c[3] !== mine) c[7].forEach(j => { const d = m[j]; if (d && d[3] === mine) near.set(c[0], Math.max(near.get(c[0]) || 0, 1)); }); });
+    const list = [...near.keys()].map(i => m[i]).sort((a, b) => a[4] - b[4] || a[5] - b[5]).slice(0, 10);
+    ol.innerHTML = list.map(c => `<li data-i="${c[0]}"><b>Castle ${c[0]}</b> <span style="color:${FAC[c[3]][1]}">${FAC[c[3]][0]}</span> · strength ${pct(c[4])} · ${c[5]} commander${c[5] === 1 ? "" : "s"} · next to ${near.get(c[0])} of yours · held for ${ago(c[6])}</li>`).join("")
+      || "<li>None next to your faction's castles.</li>";
+    ol.querySelectorAll("li[data-i]").forEach(li => li.onclick = () => { hl = +li.dataset.i; map(); });
+    note.textContent = `${near.size} enemy castles border ${FAC[mine][0]} land; sorted by strength, then commanders. Use a Mark of Silas on your pick first.`;
+  }
+
+  function prices() {
+    const P = D.prices || {}, ex = D.exPerDiv || 0;
+    const fmt = v => v >= 1 ? v.toFixed(2) + " div" : (v * ex >= 1 ? Math.round(v * ex) + " ex" : (v * ex).toFixed(1) + " ex");
+    const rows = [
+      ["Bloodvial of Komaki", "weapons"], ["Bloodvial of Sevira", "amulets, belts"], ["Bloodvial of Eldra", "body, helmet, gloves, boots"], ["Bloodvial of Rithva", "amulets, rings"],
+      ["Crimson Iron", "weapons, basic"], ["Sanguine Iron", "weapons, greater"], ["Sovereign Iron", "weapons, perfect"],
+      ["Scarlet Hide", "armour, belts, basic"], ["Incurable Hide", "armour, belts, greater"], ["Undying Hide", "armour, belts, perfect"],
+      ["Vermilion Gold", "amulets, rings, basic"], ["Auric Gold", "amulets, rings, greater"], ["Eternal Gold", "amulets, rings, perfect"],
+      ["Raw Bloodstone", "jewels"]];
+    $e("#eg-prices").innerHTML = "<tr><th>Material</th><th>For</th><th>Price</th></tr>" + rows.filter(r => P[r[0]] != null)
+      .map(r => `<tr><td>${esc(r[0])}</td><td class="sub">${esc(r[1])}</td><td class="n">${fmt(P[r[0]])}</td></tr>`).join("");
+    $e("#eg-price-at").textContent = `poe.ninja, ${when(D.pricesAt)}; 1 div = ${Math.round(ex)} ex`;
+  }
+
+  const BEST = [
+    ["Sword (Bloodvial of Komaki, 4 results)", ["Strikes deal Splash Damage", "Trigger Impaling Blade when you Heavy Stun an enemy", "Trigger Flesh Chunks on kill", "Your Sand Disks are Vampiric"], [0, 1]],
+    ["Spear (Komaki, 4)", ["Strikes deal Splash Damage", "Trigger Ice Fragments when you Hit a Frozen enemy", "Spend a Power Charge to Trigger Moonbeams on Hit", "Corrupted Blood (25-35)% of Physical Hit Damage"], [0]],
+    ["Mace (Komaki, 4)", ["Strikes deal Splash Damage", "Impales (1-2) times on Hit with Slams", "Spend an Endurance Charge to Trigger Crater on Slam", "Trigger Skittering Stone on Slam"], [0]],
+    ["Belt (Bloodvial of Sevira, 8 results)", ["+1 Charm Slot", "(15-20)% increased bonuses from the left or the right Equipped Ring", "Grants Purity of Fire, Ice or Lightning", "Blood Nova when you use a Life Flask; a utility-flask Legacy"], [0, 1]],
+    ["Boots (Bloodvial of Eldra, 3)", ["Cannot be Frozen", "Immune to Chill", "Grants Skill: Decompose"], [0, 1]],
+    ["Ring (Bloodvial of Rithva, 5)", ["Break (10-25)% of Armour on Heavy Stunning an Enemy", "(5-10)% increased Reservation Efficiency", "Storm and Wind skill modifiers"], [0]],
+    ["Amulet (Rithva or Sevira)", ["+(2-3) to Level of all Warcry Skill Gems (Rithva)", "Warcries inflict Blind (Rithva)", "Granted skills: Spellslinger, Sigil of Power (Rithva); Unleash, Impurity (Sevira)"], [0]]];
+  function best() {
+    $e("#eg-best").innerHTML = BEST.map(([h, mods, hot]) => `<div class="eg-best"><b>${esc(h)}</b><ul>${mods.map((t, i) =>
+      `<li>${esc(t)}${hot.includes(i) ? ' <span class="eg-tag hot">good fit</span>' : ""}</li>`).join("")}</ul></div>`).join("")
+      + '<p class="sub eg-note">Good fit: helps a Duelist strike, slam or Heavy Stun build, or frees gear space. The optimizer can\'t score these yet (INF-30, INF-31).</p>';
+  }
+
+  let filt = "All";
+  function mods() {
+    const all = D.bloodforged || [];
+    const kinds = ["All", "Sword", "Spear", "Mace", "Quarterstaff", "Belt", "Amulet", "Ring", "Body armour", "Helmet", "Gloves", "Boots", "Other weapons"];
+    const fits = (m, k) => k === "All" || (k === "Other weapons" ? m.vial === "Komaki" && !m.items.some(i => ["Sword", "Spear", "Mace", "Quarterstaff"].includes(i))
+      : m.items.some(i => i === k || (k === "Body armour" && i.startsWith("Body armour"))));
+    $e("#eg-filter").innerHTML = kinds.map(k => `<span class="chip${k === filt ? " on" : ""}" data-k="${esc(k)}">${esc(k)} (${all.filter(m => fits(m, k)).length})</span>`).join("");
+    $e("#eg-filter").querySelectorAll(".chip").forEach(c => c.onclick = () => { filt = c.dataset.k; mods(); });
+    $e("#eg-mods").innerHTML = "<tr><th>Bloodforged modifier</th><th>Item types</th><th>Bloodvial</th></tr>" + all.filter(m => fits(m, filt))
+      .map(m => `<tr><td>${esc(m.text)}</td><td class="sub">${esc(m.items.join(", "))}</td><td>${esc(m.vial)}</td></tr>`).join("");
+  }
+
+  function render() { kpis(); map(); picker(); targets(); }
+
+  async function refresh() {
+    const note = $e("#eg-war-note");
+    try {
+      const r = await fetch("https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/warroom/castles.json", { cache: "no-cache" });
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json();
+      if (!j || !Array.isArray(j.data) || !j.data.length) throw new Error("empty");
+      const F = { Ezomyte: "E", Maraketh: "M", Karui: "K" };
+      castles = j.data.map(c => [c.index, c.block_x, c.block_y, F[c.faction] || "?", +(c.relative_strength || 0), c.commanders || 0, c.captured,
+        c.adjacent_castle_indices || [], c.flags && typeof c.flags === "object" ? Object.keys(c.flags).filter(k => c.flags[k]) : []]);
+      const at = (j.meta && j.meta.last_update) || "";
+      if (!(Date.parse(at) > Date.parse(castlesAt))) throw new Error("older");
+      castlesAt = at; fromPc = true;
+      render();
+      if (j.stale) $e("#eg-war-at").textContent += " (the app's last copy: GGG didn't answer)";
+    } catch (e) {
+      note.textContent = (e && e.message === "older" ? "Your PC's copy is older than this one. " : "Your PC hasn't sent castle data yet (it starts with the app's next update). ")
+        + "This is the snapshot from " + when(castlesAt) + ".";
+    }
+  }
+
+  try {
+    render(); prices(); best(); mods();
+    $e("#eg-refresh").onclick = refresh;
+    refresh();
+  } catch (e) { console.error("Endgame page:", e); }
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/poe2/sw.js").catch(() => {});
+</script>
+</body>
+</html>
