@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090807">
+<link rel="manifest" href="/poe2/manifest.webmanifest">
+<link rel="icon" href="/poe2/icon-192.png">
+<title>Finished builds · PoE2 Optimizer</title>
+<style>
+
+  :root {
+    --bg: #090807; --panel: #15120e; --panel2: #1b1712; --inset: #0f0d0a; --line: #382f23; --line2: #5b4a31;
+    --text: #ebe3cf; --muted: #a0947c; --dim: #6f6552; --gold: #c8a464; --gold2: #f1d28c; --red: #d4573f; --green: #93d178;
+    --blue: #79a6e0; --lineage: #d58ce0; --fire: #e8673f; --cold: #66b0ee; --light: #f1d24c; --chaos: #c564da;
+    --magic: #8f8fff; --rare: #f4e27a; --unique: #c7773a; --normal: #cfcfcf;
+    --head: "Cinzel", Georgia, "Times New Roman", serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 14.5px/1.5 var(--body); min-height: 100vh;
+         background: radial-gradient(1400px 700px at 50% -260px, #30251500 0%, #2b2014 0%, transparent 70%),
+                     radial-gradient(900px 500px at 100% 0%, #1b140c 0%, transparent 70%), var(--bg); }
+  a { color: var(--gold2); }
+  header.top { max-width: 1240px; margin: 0 auto; padding: 22px 22px 6px; display: flex; align-items: center; gap: 14px; }
+  .sigil { width: 44px; height: 44px; flex: none; }
+  h1 { margin: 0; font: 700 25px/1.1 var(--head); letter-spacing: 1.5px; color: var(--gold2);
+       text-shadow: 0 0 18px #c8a46433; }
+  #status { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  #status.err { color: var(--red); }
+  main { max-width: 1240px; margin: 0 auto; padding: 0 22px 70px; }
+  #treecheck { max-width: 1240px; margin: 0 auto; padding: 0 22px; display: none; }
+  details > summary { cursor: pointer; color: var(--gold2); }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .sub { color: var(--muted); }
+
+  /* tabs and forms */
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 14px 0 12px; background: var(--inset);
+          border: 1px solid var(--line); border-radius: 12px; }
+  .tab { background: none; border: 0; color: var(--muted); padding: 9px 16px; border-radius: 9px; cursor: pointer;
+         font: 600 13.5px var(--body); letter-spacing: .2px; }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: #1a1206; background: linear-gradient(#e3c27f, #b8924a); box-shadow: 0 1px 0 #fff3 inset; }
+  .card { background: linear-gradient(180deg, #1c1813, #15120e); border: 1px solid var(--line); border-radius: 14px;
+          padding: 20px; box-shadow: 0 10px 40px #0008, inset 0 1px 0 #ffffff08; }
+  .card.plain { margin-top: 18px; }
+  label { display: block; color: var(--muted); font-size: 12.5px; margin: 0 0 5px; }
+  input[type=text], input[type=number], select, textarea { width: 100%; background: var(--inset); color: var(--text);
+         border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; font: inherit; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--line2); box-shadow: 0 0 0 3px #c8a46418; }
+  textarea { resize: vertical; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; }
+  .checks label { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 13.5px; margin: 0; }
+  input[type=checkbox] { accent-color: var(--gold); width: 15px; height: 15px; }
+  button.go { margin-top: 18px; background: linear-gradient(#e0bd72, #a8833f); color: #1a1206; border: 1px solid #f1d28c;
+         padding: 11px 28px; border-radius: 10px; font: 700 14.5px var(--body); letter-spacing: .3px; cursor: pointer;
+         box-shadow: 0 6px 18px #c8a46433, inset 0 1px 0 #fff6; }
+  button.go:hover { filter: brightness(1.07); }
+  button.go:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  button.small { background: var(--inset); color: var(--gold2); border: 1px solid var(--line2); border-radius: 8px;
+         padding: 7px 13px; cursor: pointer; font: 600 12.5px var(--body); }
+  button.small:hover { background: #221c13; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { background: var(--inset); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px;
+          cursor: pointer; font-size: 12.5px; }
+  .chip:hover { color: var(--gold2); border-color: var(--line2); }
+  .pricebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .pricebar label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-weight: 600; }
+  .pricebar select { width: auto; padding: 3px 8px; }
+  .pricebar .hint { flex-basis: 100%; margin: 0; }
+
+  /* progress */
+  #progress { display: none; }
+  .bar { height: 4px; background: #2a2418; border-radius: 4px; overflow: hidden; margin: 12px 0; }
+  .bar i { display: block; height: 100%; width: 30%; background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+           animation: slide 1.4s infinite ease-in-out; }
+  @keyframes slide { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+  .log { font: 12px/1.5 Consolas, monospace; color: var(--dim); max-height: 140px; overflow: auto; white-space: pre-wrap; }
+
+  /* result: build card */
+  .build { margin-top: 22px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+           background: linear-gradient(180deg, #17130e, #110f0b); box-shadow: 0 18px 60px #000a; }
+  .hero { position: relative; display: flex; gap: 20px; align-items: center; padding: 22px 24px;
+          background: radial-gradient(600px 220px at 0% 50%, #3a2a1544, transparent), linear-gradient(90deg, #1f1810, #15110c 60%);
+          border-bottom: 1px solid var(--line); }
+  .portrait { width: 112px; height: 112px; flex: none; border-radius: 50%; border: 2px solid var(--gold);
+              box-shadow: 0 0 0 4px #0009, 0 0 30px #c8a46455; background-color: #0c0a07; background-repeat: no-repeat; }
+  .hero .eyebrow { font: 600 12px var(--body); letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+  .hero h2 { margin: 2px 0 4px; font: 700 30px/1.15 var(--head); color: var(--gold2); letter-spacing: .8px; }
+  .hero .meta { color: var(--muted); font-size: 13px; }
+  .hero .mainskill { margin-left: auto; text-align: center; }
+  .section { padding: 18px 24px; border-bottom: 1px solid #2a2319; }
+  .section:last-child { border-bottom: 0; }
+  h3 { font: 600 13px var(--head); text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin: 0 0 12px;
+       display: flex; align-items: center; gap: 10px; }
+  h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
+  h4 { font: 600 12px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 14px 0 8px; }
+  .statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+  .stat { background: var(--inset); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font: 700 19px var(--body); color: var(--text); }
+  .stat span { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; }
+  .stat.big { grid-column: span 2; background: linear-gradient(135deg, #2a2011, #120f0a); border-color: var(--line2); }
+  .stat.big b { font-size: 28px; color: var(--gold2); }
+  .stat em.delta { font: 700 12px var(--body); margin-left: 7px; vertical-align: 3px; }
+  .delta.up { color: var(--green); } .delta.down { color: var(--red); }
+  .res { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .res span { padding: 4px 10px; border-radius: 999px; font: 600 12.5px var(--body); background: var(--inset); border: 1px solid; }
+  .res .fire { color: var(--fire); border-color: #e8673f55; } .res .cold { color: var(--cold); border-color: #66b0ee55; }
+  .res .lightning { color: var(--light); border-color: #f1d24c55; } .res .chaos { color: var(--chaos); border-color: #c564da55; }
+  .res .low { background: #3a120c; }
+  .res .misc { color: var(--text); border-color: var(--line); font-weight: 500; }
+  .res .misc b { color: var(--gold2); font-weight: 600; }
+
+  /* icons */
+  .ico { display: inline-flex; align-items: center; justify-content: center; flex: none; position: relative;
+         background: radial-gradient(circle at 50% 35%, #2a241b, #0c0a08); border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+  .ico img { width: 100%; height: 100%; object-fit: contain; }
+  .ico .ph { font: 700 13px var(--head); color: var(--gold); }
+  .gems { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .gem { display: flex; align-items: center; gap: 9px; background: var(--inset); border: 1px solid var(--line); border-radius: 12px;
+         padding: 6px 12px 6px 6px; }
+  .gem .nm { font-weight: 600; font-size: 13px; }
+  .gem .lv { color: var(--muted); font-size: 11.5px; display: block; }
+  .gem.main { border-color: var(--gold); background: linear-gradient(135deg, #2b2112, #110e0a); }
+  .gem.main .nm { font: 700 16px var(--head); color: var(--gold2); }
+  .gem.lin { border-color: #d58ce088; }
+  .gem.lin .nm { color: var(--lineage); }
+  .link { color: var(--line2); font-size: 18px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { background: var(--inset); border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; font-size: 12.5px; }
+  .pill.key { border-color: var(--gold); color: var(--gold2); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+
+  /* gear */
+  .gearwrap { display: grid; grid-template-columns: minmax(320px, 470px) 1fr; gap: 24px; align-items: start; }
+  .doll { display: grid; grid-template-columns: 1.25fr .78fr 1.35fr .78fr 1.25fr; grid-auto-rows: 52px; gap: 8px;
+          grid-template-areas: "w1 . helm . w2" "w1 . helm amu w2" "w1 ring1 body ring2 w2" "w1 . body . w2" "glov . body . boots" "glov . belt . boots"; }
+  .slot { position: relative; border-radius: 10px; border: 1px solid var(--line); cursor: pointer;
+          background: radial-gradient(circle at 50% 40%, #241e16, #0b0a08 75%); display: flex; align-items: center; justify-content: center;
+          transition: transform .12s, box-shadow .12s; }
+  .slot:hover { transform: translateY(-1px); }
+  .slot img { max-width: 86%; max-height: 86%; object-fit: contain; filter: drop-shadow(0 3px 6px #000c); }
+  .slot .sl { position: absolute; left: 5px; bottom: 4px; font-size: 9.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--muted);
+              background: #000c; padding: 0 5px; border-radius: 4px; opacity: 0; transition: opacity .12s; pointer-events: none; }
+  .slot:hover .sl, .slot.empty .sl { opacity: 1; }
+  .slot.empty .sl { background: none; color: var(--dim); }
+  .slot.empty { opacity: .45; cursor: default; }
+  .slot.r-RARE { border-color: #f4e27a66; box-shadow: inset 0 0 18px #f4e27a14; }
+  .slot.r-MAGIC { border-color: #8f8fff77; box-shadow: inset 0 0 18px #8f8fff18; }
+  .slot.r-UNIQUE { border-color: #c7773a99; box-shadow: inset 0 0 18px #c7773a22; }
+  .slot.sel { box-shadow: 0 0 0 2px var(--gold2), inset 0 0 18px #f1d28c22; }
+  .beltrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+  .beltrow .slot { height: 74px; }
+  .swaprow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; align-items: center; }
+  .swaprow .slot { height: 74px; }
+  .swaprow .swaplab { font: 600 12px var(--head); color: var(--muted); }
+  .jewelrow { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .jewelrow .slot { width: 66px; height: 66px; }
+  .itemcard { background: #0c0b09; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 200px; }
+
+  /* PoE-style item tooltip */
+  .poe { font: 13px/1.45 var(--body); text-align: center; min-width: 260px; }
+  .poe .hd { padding: 9px 14px 8px; font: 700 15px var(--head); letter-spacing: .4px; border-bottom: 1px solid #ffffff14; }
+  .poe .hd small { display: block; font: 500 11.5px var(--body); letter-spacing: .3px; opacity: .8; }
+  .poe .hd.RARE { color: var(--rare); background: linear-gradient(#3b3315, #1a160a); }
+  .poe .hd.MAGIC { color: var(--magic); background: linear-gradient(#20204a, #0f0f22); }
+  .poe .hd.UNIQUE { color: var(--unique); background: linear-gradient(#3b2311, #1a1008); }
+  .poe .hd.NORMAL { color: var(--normal); background: linear-gradient(#2a2a2a, #121212); }
+  .poe .bd { padding: 8px 14px 12px; }
+  .poe .sep { height: 1px; margin: 7px 18px; background: linear-gradient(90deg, transparent, #c8a46455, transparent); }
+  .poe .prop { color: #9b9b9b; font-size: 12px; }
+  .poe .rune { color: #7fb4ff; }
+  .poe .imp, .poe .mod { color: #8888ff; }
+  .poe .neg, .poe .rune.neg { color: #e9705f; }
+  .poe .tag { color: var(--muted); font-size: 11.5px; }
+
+  /* passive tree */
+  .treebox { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #050504; }
+  .treebox canvas.main { display: block; width: 100%; height: 640px; cursor: grab; touch-action: none; }
+  .treebox canvas.main:active { cursor: grabbing; }
+  .ascbox { position: absolute; right: 12px; top: 12px; width: 230px; height: 230px; border-radius: 50%; overflow: hidden;
+            border: 2px solid var(--line2); box-shadow: 0 0 0 4px #000a, 0 10px 30px #000c; background: #070605; }
+  .ascbox canvas { width: 100%; height: 100%; display: block; }
+  .treetools { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; }
+  .treetools button { width: 34px; height: 34px; border-radius: 9px; background: #000a; border: 1px solid var(--line2); color: var(--gold2);
+                      font: 700 16px var(--body); cursor: pointer; }
+  .legend { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: var(--muted);
+            background: #000b; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+  .step { background: var(--inset); border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 6px 11px; cursor: pointer;
+          font: 600 12.5px var(--body); }
+  .step small { display: block; font-weight: 500; font-size: 10.5px; color: var(--dim); }
+  .step.on { color: #1a1206; background: linear-gradient(#e3c27f, #b8924a); border-color: #f1d28c; }
+  .step.on small { color: #3a2a10; }
+  .step.sw { border-color: #e0a06088; }
+  .stepinfo { display: grid; grid-template-columns: 1.15fr 1.35fr 1fr; gap: 16px; margin-top: 14px; }
+  .stepinfo .gem { padding: 4px 10px 4px 4px; }
+  .stepinfo .gem .nm { font-size: 12.5px; }
+  .stepinfo .box { background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stepinfo h5 { margin: 0 0 8px; font: 600 11px var(--body); color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .warnline { color: #e9a660; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+  table.lvl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.lvl th { text-align: left; color: var(--gold); font-weight: 600; padding: 6px; border-bottom: 1px solid var(--line); font-size: 12px; }
+  table.lvl td { border-top: 1px solid #2a2319; padding: 7px 6px; vertical-align: top; }
+  table.lvl tr.switch td { background: #1f190f; }
+
+  /* uniques, picks, export */
+  .uniq { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .ucard { display: flex; gap: 10px; align-items: center; background: var(--inset); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px 8px 8px; }
+  .ucard .nm { color: var(--unique); font-weight: 600; }
+  .pick { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: var(--inset); }
+  .pick .rank { font: 700 22px var(--head); color: var(--gold); width: 34px; text-align: center; }
+  .code { display: flex; gap: 8px; align-items: stretch; }
+  .code textarea { font: 11.5px Consolas, monospace; height: 64px; }
+  .warn { color: #e0a060; } .ok { color: var(--green); } .bad { color: var(--red); }
+
+  /* floating tooltip */
+  #tip { position: fixed; z-index: 50; pointer-events: none; display: none; max-width: 380px; background: #0b0a08f2;
+         border: 1px solid var(--line2); border-radius: 10px; box-shadow: 0 14px 40px #000d; overflow: hidden; }
+  #tip .nt { padding: 10px 13px; font-size: 13px; }
+  #tip .nt b { display: block; color: var(--gold2); font: 600 14px var(--head); margin-bottom: 4px; }
+  #tip .nt .st { color: #8f9bff; }
+  #tip .nt .lvl { color: var(--green); margin-top: 6px; font-size: 12px; }
+
+  @media (max-width: 900px) {
+    .cols, .gearwrap, .stepinfo { grid-template-columns: 1fr; }
+    .treebox canvas.main { height: 460px; }
+    .ascbox { width: 132px; height: 132px; top: auto; bottom: 10px; right: 10px; }
+    .steps { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    .step { flex: none; }
+    .legend { font-size: 10.5px; padding: 6px 8px; }
+    .hero { flex-wrap: wrap; }
+    .hero .mainskill { margin-left: 0; }
+  }
+
+
+/* ===== 2026 refresh: the original look, brought up to date. Readable contrast, sentence-case section titles,
+   rounder controls, focus rings, and the shared flow. ===== */
+:root {
+  --muted: #b5a98f; --dim: #8f846d;
+  --ux-accent: #e0bd72; --ux-accent-ink: #1a1206; --ux-text: #ebe3cf; --ux-muted: #b5a98f;
+  --ux-surface: rgba(28, 24, 19, .95); --ux-surface-2: rgba(38, 33, 26, .97); --ux-border: rgba(240, 210, 150, .14);
+  --ux-bg: #0d0b09; --ux-font: var(--body); --ux-head: var(--body); --ux-radius: 14px; --ux-ok: #93d178;
+}
+body { font-size: 15px; }
+h1 { font-size: 23px; text-shadow: none; }
+h3 { font: 650 17px/1.2 var(--body); text-transform: none; letter-spacing: -.01em; color: var(--gold2); }
+.hero h2 { font-size: 32px; letter-spacing: .3px; }
+.card { border-radius: 18px; box-shadow: 0 18px 46px -20px #000c, inset 0 1px 0 #ffffff08; }
+label { font-size: 13px; }
+.hint { font-size: 13px; }
+.chip { font-size: 13px; padding: 6px 13px; }
+button.go { border: 0; border-radius: 12px; padding: 13px 26px; font-size: 15px; letter-spacing: 0;
+  box-shadow: inset 0 1px 0 #fff5, 0 10px 26px -12px #c8a464cc; }
+button.go:hover { filter: brightness(1.06); }
+.tab { font-size: 14px; letter-spacing: 0; }
+input, select, textarea { border-radius: 10px; }
+.hero .eyebrow, h4, .stat span, .stepinfo h5 { text-transform: none; letter-spacing: 0; }
+.stat span { font-size: 12.5px; }
+h4 { font-size: 13px; }
+
+
+
+/* ===== Forge: the reworked app (15 Dec 2026, Aaren asked for a full rework) ===== */
+:root {
+  --bg: #0a0e16; --bg2: #0e1420; --panel: #121a29; --panel2: #172236; --line: #24324a; --line2: #2f4260;
+  --text: #e6edf7; --muted: #9fb0c8; --dim: #6b7d99; --cyan: #38e1ff; --cyan2: #9ef0ff; --amber: #ffb547;
+  --gold: #ffb547; --gold2: #ffd48a; --green: #4ade80; --red: #f87171; --inset: #0f1624;
+}
+html, body { background: var(--bg); color: var(--text); }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; min-height: 100vh;
+  background: radial-gradient(1200px 800px at 8% -12%, #10213d 0%, transparent 55%),
+              radial-gradient(900px 700px at 110% 120%, #1b1431 0%, transparent 55%), var(--bg); }
+#poe2opt-theme, #watch, body > header { display: none !important; }
+#app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px;
+  padding: 22px 16px; border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(18, 26, 41, .96), rgba(10, 14, 22, .96)); }
+.brand { display: flex; gap: 11px; align-items: center; }
+.brand .logo { width: 40px; height: 40px; border-radius: 12px; position: relative; flex: none;
+  background: conic-gradient(from 210deg, var(--cyan), #6d5dfc, var(--amber), var(--cyan)); box-shadow: 0 0 22px rgba(56, 225, 255, .35); }
+.brand .logo::after { content: ""; position: absolute; inset: 5px; border-radius: 8px; background: var(--bg2); }
+.brand .logo i { position: absolute; inset: 14px; border-radius: 50%; background: var(--cyan); z-index: 1; box-shadow: 0 0 12px var(--cyan); }
+.brand b { font-size: 15px; line-height: 1.2; display: block; } .brand small { color: var(--dim); font-size: 11.5px; }
+.nav { display: flex; flex-direction: column; gap: 6px; }
+.nav button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+  color: var(--muted); font-weight: 600; }
+.nav button:hover { background: rgba(56, 225, 255, .07); color: var(--text); }
+.nav button.on { background: linear-gradient(90deg, rgba(56, 225, 255, .16), rgba(56, 225, 255, .03)); color: var(--text);
+  box-shadow: inset 2px 0 0 var(--cyan); }
+.nav .ic { width: 18px; text-align: center; opacity: .9; }
+.nav .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line2); margin-left: auto; }
+.nav .dot.busy { background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.side-foot #status { color: var(--muted); font-size: 12px; margin: 0; }
+.side-foot .tip2 { color: var(--dim); font-size: 11.5px; }
+.content { padding: 24px 30px 60px; min-width: 0; }
+.view { display: none; } .view.on { display: block; animation: fadein .22s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.vhead { display: flex; align-items: baseline; gap: 14px; margin: 0 0 16px; flex-wrap: wrap; }
+.vhead h2 { margin: 0; font-size: 23px; letter-spacing: .2px; } .vhead .sub { color: var(--muted); }
+.vhead .spacer { flex: 1; }
+h3.rh { margin: 22px 0 10px; font-size: 15px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+
+/* the page's own controls, restyled */
+main { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+.card, section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.tabs { display: flex; gap: 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 4px;
+  margin: 0 0 14px; width: max-content; max-width: 100%; flex-wrap: wrap; }
+.tab { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 9px; color: var(--muted); font-weight: 600; }
+.tab.on { background: var(--panel2); color: var(--text); box-shadow: 0 0 0 1px var(--line2) inset; }
+label { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+textarea, input[type=text], input[type=number], select { background: var(--inset) !important; color: var(--text) !important;
+  border: 1px solid var(--line2) !important; border-radius: 10px !important; padding: 10px 12px; font: inherit; box-sizing: border-box; }
+textarea:focus, input:focus, select:focus { outline: none; border-color: var(--cyan) !important; box-shadow: 0 0 0 3px rgba(56, 225, 255, .15); }
+.pricebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+.pricebar select { width: auto; padding: 5px 9px; }
+button.go { margin-top: 16px; background: linear-gradient(180deg, #5eeaff, #22b8d8) !important; color: #04202a !important; border: 0 !important;
+  border-radius: 12px !important; padding: 12px 22px; font-weight: 700; font-size: 15px; cursor: pointer; box-shadow: 0 8px 24px rgba(56, 225, 255, .25); }
+button.go:disabled { opacity: .45; cursor: default; box-shadow: none; }
+button.small, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line2); border-radius: 10px; padding: 7px 12px;
+  cursor: pointer; font-weight: 600; font: inherit; text-decoration: none; display: inline-block; }
+button.small:hover, .btn:hover { border-color: var(--cyan); }
+.hint { color: var(--dim); }
+#progress { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; margin: 0 0 16px; }
+#progress .bar { height: 8px; border-radius: 99px; background: var(--inset); overflow: hidden; margin: 12px 0 8px; }
+#progress .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--cyan), #7c6cff); border-radius: 99px; transition: width .6s; }
+#progress .log { max-height: 110px; overflow: auto; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--dim); }
+
+/* the live forge */
+.forge-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 0 0 12px; }
+.forge-head h3 { margin: 0 0 4px; font-size: 16px; } .forge-head .meta { color: var(--muted); font-size: 13px; }
+.stagebar { display: flex; gap: 14px; margin-top: 12px; } .stagebar > div { flex: 1; } .stagebar small { color: var(--dim); font-size: 11.5px; }
+.meter { height: 6px; border-radius: 99px; background: var(--inset); overflow: hidden; margin-top: 5px; }
+.meter i { display: block; height: 100%; background: var(--cyan); transition: width .6s; } .meter.b i { background: var(--amber); }
+.legend2 { display: flex; gap: 14px; font-size: 11.5px; color: var(--muted); margin: 0 0 12px; flex-wrap: wrap; }
+.legend2 i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.forge { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.workers { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+.wk { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid;
+  grid-template-columns: 160px minmax(0, 1fr); gap: 10px 14px; transition: box-shadow .4s; }
+.wk.idle { opacity: .4; } .wk.idle canvas, .wk.idle .gear { display: none; } .wk.idle { grid-template-columns: 1fr; }
+.wk.up { box-shadow: 0 0 0 1px rgba(74, 222, 128, .65), 0 0 26px rgba(74, 222, 128, .18); }
+.wk h4 { margin: 0; font-size: 14.5px; grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.wk h4 .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wk h4 .asc { color: var(--muted); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.wk h4 .tag { margin-left: auto; font-size: 10.5px; letter-spacing: .6px; text-transform: uppercase; color: var(--cyan);
+  border: 1px solid rgba(56, 225, 255, .35); padding: 1px 6px; border-radius: 6px; }
+.wk canvas { width: 160px; height: 160px; border-radius: 12px; border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 50%, #111c2e, #090e17); }
+.wk .phase { font-size: 12.5px; color: var(--cyan2); min-height: 18px; }
+.wk .nums { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; font-size: 11.5px; color: var(--dim); margin-top: 8px; width: max-content; }
+.wk .nums b { display: block; color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+.wk .nums .best b { color: var(--amber); }
+.wk .delta { font-size: 11.5px; color: var(--dim); margin-top: 6px; } .wk .delta .p { color: var(--green); } .wk .delta .m { color: var(--red); }
+svg.spark { width: 100%; height: 30px; display: block; margin-top: 6px; }
+.gear { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.gear .slot { display: block; position: static; cursor: default; box-shadow: none; transform: none; height: auto; background: var(--inset); border: 1px solid var(--line); border-radius: 9px; padding: 5px 7px; min-height: 36px; font-size: 11px; line-height: 1.25; overflow: hidden; }
+.gear .slot em { display: block; font-style: normal; color: var(--dim); font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; }
+.gear .slot span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.gear .slot.u span { color: var(--amber); } .gear .slot.r span { color: #fde68a; } .gear .slot.m span { color: #93c5fd; }
+.gear .slot.swap { animation: swap 1.6s ease; }
+@keyframes swap { 0% { background: rgba(255, 181, 71, .4); border-color: var(--amber); transform: scale(1.05); } 100% { background: var(--inset); } }
+.ticker { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; min-height: 16px; }
+.ticker div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ticker .g { color: var(--amber); } .ticker .t { color: var(--green); }
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; position: sticky; top: 16px; }
+.board h3 { margin: 0 0 10px; font-size: 15px; }
+.board ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: r; }
+.board ol li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; background: var(--inset);
+  border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; font-size: 12.5px; }
+.board ol li::before { counter-increment: r; content: counter(r); color: var(--dim); font-weight: 700; }
+.board ol li.none::before { content: ""; }
+.board ol li:first-child:not(.none) { border-color: rgba(255, 181, 71, .55); } .board ol li:first-child::before { color: var(--amber); }
+.board .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .board .sc { font-weight: 700; font-variant-numeric: tabular-nums; }
+.board .mini { color: var(--dim); font-size: 11px; grid-column: 2 / -1; }
+.feed { margin-top: 16px; } .feed h3 { margin: 0 0 8px; font-size: 14px; }
+.feed ul { list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; max-height: 300px; overflow: auto; }
+.feed li .t { color: var(--dim); margin-right: 6px; font-variant-numeric: tabular-nums; } .feed li.g { color: var(--amber); }
+.fempty { color: var(--muted); padding: 30px; text-align: center; border: 1px dashed var(--line2); border-radius: 16px; }
+
+/* saved builds */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.rc { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; transition: transform .12s, border-color .12s; }
+.rc:hover { transform: translateY(-2px); border-color: var(--cyan); }
+.rc b { font-size: 15px; display: block; } .rc .a { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.rc .s { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--dim); }
+.rc .s em { font-style: normal; color: var(--text); font-weight: 700; margin-left: 4px; font-size: 13px; }
+.rc .w { color: var(--dim); font-size: 11.5px; margin-top: 8px; } .rc .pin { color: var(--amber); }
+#offline { position: fixed; inset: 0; background: rgba(5, 8, 14, .82); display: none; place-items: center; z-index: 99; }
+#offline.on { display: grid; }
+#offline > div { background: var(--panel); border: 1px solid var(--line2); border-radius: 16px; padding: 22px 26px; text-align: center; max-width: 440px; }
+#offline .sub { color: var(--muted); margin: 8px 0 0; }
+@media (max-width: 1180px) { .forge { grid-template-columns: 1fr; } .board { position: static; } }
+@media (max-width: 760px) { #app { grid-template-columns: 1fr; } .side { position: static; height: auto; }
+  .nav { flex-direction: row; flex-wrap: wrap; } .side-foot { display: none; } .content { padding: 16px; } }
+img.ico { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; border-radius: 4px; }
+.wk h4 img.ico { width: 20px; height: 20px; }
+.gear .slot:hover { transform: none; }
+.workers.solo { grid-template-columns: 1fr; }
+.workers.solo .wk { grid-template-columns: minmax(0, 1.2fr) minmax(250px, 1fr); align-items: start; }
+.workers.solo .wk canvas { width: 100%; max-width: 620px; height: auto; aspect-ratio: 1 / 1; grid-row: 2 / span 3; }
+.workers.solo .wk .gear, .workers.solo .wk .ticker { grid-column: 2; }
+.workers.solo .wk .ticker { min-height: 60px; }
+.workers.solo .wk { grid-template-rows: auto auto auto 1fr; }
+.workers.solo .wk .gear { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+.forge.solo { grid-template-columns: minmax(0, 1fr) 300px; }
+@media (max-width: 1500px) { .forge.solo { grid-template-columns: 1fr; } .forge.solo .board { position: static; } }
+
+
+#view-endgame .eg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+#view-endgame .eg-grid3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+#view-endgame .eg-card { margin-top: 16px; }
+#view-endgame .eg-card h3 { margin: 0 0 10px; font-size: 16px; letter-spacing: .2px; }
+#view-endgame .eg-card h4 { margin: 4px 0 8px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+#view-endgame .eg-list, #view-endgame .eg-steps { margin: 0; padding-left: 18px; line-height: 1.5; }
+#view-endgame .eg-list li, #view-endgame .eg-steps li { margin: 0 0 7px; }
+#view-endgame .eg-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+#view-endgame .eg-head .spacer { flex: 1; }
+#view-endgame .eg-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+#view-endgame .eg-kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--inset, #0f1624); }
+#view-endgame .eg-kpi b { font-size: 20px; } #view-endgame .eg-kpi .nm { font-weight: 600; }
+#view-endgame .eg-kpi .bar { height: 6px; border-radius: 3px; background: var(--line); margin: 8px 0 6px; overflow: hidden; }
+#view-endgame .eg-kpi .bar i { display: block; height: 100%; }
+#view-endgame .eg-war-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 16px; }
+@media (max-width: 1100px) { #view-endgame .eg-war-grid { grid-template-columns: 1fr; } }
+#view-endgame .eg-mapbox svg { width: 100%; height: auto; display: block; background: var(--inset, #0f1624); border: 1px solid var(--line); border-radius: 12px; }
+#view-endgame .eg-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; margin-top: 8px; align-items: center; }
+#view-endgame .eg-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+#view-endgame .f-E { background: #60a5fa; } #view-endgame .f-M { background: #fbbf24; } #view-endgame .f-K { background: #f87171; }
+#view-endgame .eg-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+#view-endgame .eg-pick button { margin-right: 6px; }
+#view-endgame .eg-pick button.on { outline: 2px solid var(--cyan, #38e1ff); }
+#view-endgame #eg-targets { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.45; }
+#view-endgame #eg-targets li { margin-bottom: 6px; cursor: pointer; }
+#view-endgame #eg-targets li:hover { color: var(--cyan, #38e1ff); }
+#view-endgame .eg-note { font-size: 12.5px; margin: 10px 0 0; }
+#view-endgame .eg-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-endgame .eg-table th, #view-endgame .eg-table td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#view-endgame .eg-table th { color: var(--muted); font-weight: 600; }
+#view-endgame .eg-table td.n { text-align: right; white-space: nowrap; }
+#view-endgame .eg-best { margin: 0 0 10px; }
+#view-endgame .eg-best b { display: block; margin-bottom: 2px; }
+#view-endgame .eg-best ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+#view-endgame .eg-tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2, #2f4260); color: var(--muted); margin-left: 4px; }
+#view-endgame .eg-tag.hot { color: var(--amber, #ffb547); border-color: var(--amber, #ffb547); }
+#view-endgame details.eg-all { margin-top: 14px; }
+#view-endgame details.eg-all summary { cursor: pointer; color: var(--cyan, #38e1ff); font-weight: 600; }
+#view-endgame .eg-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+#view-endgame .eg-filter .chip.on { color: var(--text); border-color: var(--cyan, #38e1ff); }
+#view-endgame .eg-src a { color: var(--cyan, #38e1ff); }
+#view-endgame circle.hl { stroke: #fff; stroke-width: 2.5; }
+
+/* (APP-17) the phone page */
+.phonetop { display: flex; align-items: center; gap: 10px; padding: 14px 12px 4px; }
+.phonetop h1 { margin: 0; font: 700 21px/1.1 var(--head); letter-spacing: 1px; color: var(--gold2); }
+main { padding: 0 12px 60px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--gold2); text-decoration: none; font: 600 14px var(--body);
+        padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); }
+.blist { display: grid; gap: 10px; margin-top: 12px; }
+.bcard { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px;
+         background: var(--panel); color: var(--text); text-decoration: none; }
+.bcard:active { border-color: var(--gold); }
+.bcard .t1 { font: 600 15px var(--head); color: var(--gold2); }
+.bcard .t2 { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.bcard .go { margin-left: auto; color: var(--gold); font-size: 22px; }
+.reqcard { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.reqcard .pick { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.reqcard .rank { font: 700 16px var(--head); color: var(--gold); width: 18px; text-align: center; }
+.note { color: var(--muted); font-size: 12.5px; margin: 10px 2px; }
+.err { color: var(--red); }
+@media (max-width: 700px) {
+  .build { margin-top: 14px; border-radius: 14px; }
+  .hero { padding: 16px; gap: 12px; }
+  .hero h2 { font-size: 23px; }
+  .hero .portrait { display: none; }
+  .section { padding: 14px; }
+  .statgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doll { grid-auto-rows: 44px; gap: 6px; }
+  .beltrow, .swaprow { gap: 6px; }
+  .treebox canvas.main { height: 62vh; }
+  table.lvl { font-size: 12px; }
+  .itemcard { min-height: 120px; }
+  .code textarea { height: 90px; }
+}
+</style>
+</head>
+<body>
+<div class="phonetop">
+  <a class="back" id="back" href="/poe2/">&#8249; App</a>
+  <div><h1>Finished builds</h1><div id="status">Loading…</div></div>
+</div>
+<main id="view"></main>
+<div id="tip"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, d = 0) => (n === undefined || n === null || isNaN(n)) ? "-" : Number(n).toLocaleString(undefined, { maximumFractionDigits: d, minimumFractionDigits: d });
+let META = null, JOB = null, POLL = null, ICONS = {}, TREE_V = 0;
+
+// (APP-17) the files the PC sends (APP-16), the tree art from GGG's export and the icons from RePoE, as the PC's own
+const DATA = "https://raw.githubusercontent.com/amanering-max/amanering-max.github.io/data/phone/";
+const GGG = "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/main/assets/";
+const REPOE = "https://repoe-fork.github.io/poe2/";
+const artUrl = p => (typeof p === "string" && p.startsWith("/img/")) ? REPOE + p.slice(5) : p;
+/* ------------------------------------------------------------------ tooltips */
+// (12 Dec, DAT-218) the 1.0 names of gems 1.0 renamed (the 1.0 files' gem base items, by game id), shown in place of the
+// engine's older names; icons and lookups keep the engine's name
+const NAMES10 = {"Accelerated Growth II":"Malignant Growth","Ambrosia":"Ambrosia I","Ambush":"Find Weakness","Ammo Conservation III":"Measured Ammo Conservation","Armour Break I":"Armour Break","Bidding III":"Master's Will","Blind I":"Surprise Attack","Blind II":"Blinding Potency","Bounty I":"Bounty","Brutality III":"Pure Brutality","Cold Penetration":"Elemental Penetration","Crescendo III":"Ancestral Crescendo","Durability":"Durability I","Elemental Armament III":"Elemental Confluence","Empowered Sparks I":"Charged Sparks","Empowered Sparks II":"Polar Sparks","Eternal Flame III":"Inferno","Fan The Flames":"Fan The Flames I","Fire Penetration I":"Elemental Penetration","Flamepierce":"Innocence's Ambition","Freezefork":"Sin's Lament","Fresh Clip I":"Fresh Clip","Fresh Clip II":"Rapid Clip","Galvanic Shards":"Shockburst Shards","Inexorable Critical I":"Inexorable Critical","Inexorable Critical II":"Avowed Inexorable Critical","Inhibitor":"Charge Inhibitor","Jagged Ground I":"Jagged Ground","Jagged Ground II":"Tectonic Ground","Lightning Penetration":"Elemental Penetration","Living Lightning":"Living Lightning I","Mark for Death":"Mark for Death I","Mark of Siphoning":"Mark of Siphoning I","Mirage Archer":"Projected Mirage","Morrigan's Insight":"Mórrigan's Insight","Nova Projectiles I":"Nova Projectiles","Nova Projectiles II":"Burst Nova","Oisin's Oath":"Oisín's Oath","Overcharge":"Overamplification","Pin I":"Pin","Practical Magic I":"Practical Magic","Profanity I":"Profanity","Profanity II":"Pervasive Profanity","Projectile Acceleration I":"Projectile Acceleration","Projectile Acceleration II":"Phasing","Projectile Acceleration III":"Ballistics","Projectile Deceleration I":"Heavy Projectiles I","Projectile Deceleration II":"Heavy Projectiles II","Rapid Attacks III":"Frantic Rapid Attacks","Rapid Casting III":"Shifting Rapid Casting","Refraction III":"Subjugation","Remnant Potency I":"Remnant Potency","Remnant Potency II":"Remnant Resonance","Rupture":"Compound Fracture","Shock Conduction":"Shock Conduction I","Shockburst Rounds":"Galvanic Rounds","Spiraling Conspiracy":"Spiralling Conspiracy","Stun III":"Relentless Stun","Swift Affliction III":"Acute Affliction","Thrill of the Kill":"Thrill of the Kill I","Upheaval I":"Upheaval","Upheaval II":"Seismic Upheaval"};
+const n10 = n => { const s = String(n ?? ""); const c = s.split(" (level ")[0]; return NAMES10[c] ? NAMES10[c] + s.slice(c.length) : s; };
+const TIPS = {};
+let tipSeq = 0;
+function tipKey(html) { const k = "t" + (++tipSeq); TIPS[k] = html; return k; }
+const tipEl = $("#tip");
+function showTip(html, x, y) {
+  tipEl.innerHTML = html; tipEl.style.display = "block";
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let left = x + 18, top = y + 16;
+  if (left + w > innerWidth - 8) left = x - w - 18;
+  if (top + h > innerHeight - 8) top = Math.max(8, innerHeight - h - 8);
+  tipEl.style.left = Math.max(8, left) + "px"; tipEl.style.top = top + "px";
+}
+function hideTip() { tipEl.style.display = "none"; }
+document.addEventListener("mouseover", e => { const t = e.target.closest("[data-tip]"); if (t) showTip(TIPS[t.dataset.tip] || "", e.clientX, e.clientY); });
+document.addEventListener("mousemove", e => { if (tipEl.style.display === "block" && e.target.closest("[data-tip]")) showTip(tipEl.innerHTML, e.clientX, e.clientY); });
+document.addEventListener("mouseout", e => { if (e.target.closest("[data-tip]")) hideTip(); });
+
+/* ------------------------------------------------------------------ icons */
+function imgErr(el) {  // the server downloads art on first use; give a slow download one more go
+  if (!el.dataset.retry) { el.dataset.retry = 1; setTimeout(() => { el.src = el.src.split("?")[0] + "?r=" + Date.now(); }, 3000); }
+  else el.remove();
+}
+function icon(name, size = 40, extra = "") {
+  const src = ICONS[name];
+  const ini = esc(String(name || "?").replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join(""));
+  return `<span class="ico" style="width:${size}px;height:${size}px;${extra}">${src ? `<img src="${esc(src)}" alt="" onerror="imgErr(this)">` : `<span class="ph">${ini}</span>`}</span>`;
+}
+function gemChip(name, opts = {}) {
+  const clean = String(name).split(" (level ")[0], shown = n10(clean);
+  const lvl = opts.level || (String(name).match(/\(level (\d+)\)/) || [])[1];
+  const tip = tipKey(`<div class="nt"><b>${esc(shown)}</b>${opts.kind ? `<div class="sub">${esc(opts.kind)}</div>` : ""}${lvl ? `<div>Gem level ${esc(lvl)}${opts.cut ? " (cut it at this level so your attributes can support it)" : ""}</div>` : ""}${opts.note ? `<div class="sub">${esc(opts.note)}</div>` : ""}</div>`);
+  return `<div class="gem ${opts.main ? "main" : ""} ${opts.lineage ? "lin" : ""}" data-tip="${tip}">${icon(clean, opts.size || (opts.main ? 54 : 34))}<div><span class="nm">${esc(shown)}</span>${lvl || opts.sub ? `<span class="lv">${lvl ? "level " + esc(lvl) : ""}${opts.sub ? esc(opts.sub) : ""}</span>` : ""}</div></div>`;
+}
+
+/* ------------------------------------------------------------------ items */
+function parseItem(raw) {
+  const L = String(raw || "").split("\n");
+  const rarity = ((L[0] || "").match(/^Rarity: (\w+)/) || [])[1] || "RARE";
+  const single = rarity === "MAGIC" || rarity === "NORMAL";
+  const it = { rarity, name: L[1] || "", base: single ? (L[1] || "") : (L[2] || ""), props: [], runes: [], runeLines: [], implicits: [], mods: [] };
+  let i = single ? 2 : 3, nImp = 0;
+  for (; i < L.length; i++) {
+    const ln = L[i];
+    if (ln.startsWith("Implicits: ")) { nImp = +ln.split(": ")[1] || 0; i++; break; }
+    if (ln.startsWith("Rune: ")) it.runes.push(ln.slice(6));
+    else if (/^(Item Level|Quality|LevelReq|Charm Slots|Radius): /.test(ln)) it.props.push(ln.replace("LevelReq", "Requires level"));
+  }
+  for (let k = 0; k < nImp && i < L.length; k++, i++) {
+    const ln = L[i];
+    if (ln.includes("{rune}")) it.runeLines.push(ln.replace(/^(\{[^}]*\})+/, ""));
+    else it.implicits.push(ln.replace(/^(\{[^}]*\})+/, ""));
+  }
+  for (; i < L.length; i++) if (L[i].trim()) it.mods.push(L[i].replace(/^(\{[^}]*\})+/, ""));
+  return it;
+}
+function isNeg(line) {  // a downside, e.g. from a rune with a drawback: "-10% to ...", "25% reduced Poison Duration"
+  if (/^-\d/.test(line)) return true;
+  return /\b(reduced|less)\b/i.test(line) && !/(taken|Cost|Requirement|Reservation|on you|used|Enem)/i.test(line);
+}
+function modClass(line) { return isNeg(line) ? "neg" : "mod"; }
+function itemTip(raw, slot, note) {
+  const it = parseItem(raw);
+  const title = it.rarity === "UNIQUE" ? it.name : it.base;
+  const subtitle = it.rarity === "UNIQUE" ? it.base : (it.rarity === "RARE" ? "Planned rare" : it.rarity === "MAGIC" ? "Magic" : "");
+  const sep = `<div class="sep"></div>`;
+  let body = "";
+  if (it.props.length) body += it.props.map(p => `<div class="prop">${esc(p)}</div>`).join("");
+  if (it.runeLines.length || it.runes.length) body += sep + it.runeLines.map(l => `<div class="rune${isNeg(l) ? " neg" : ""}">${esc(l)}</div>`).join("")
+    + (it.runes.length ? `<div class="tag">Runes: ${esc(it.runes.join(", "))}</div>` : "");
+  if (it.implicits.length) body += sep + it.implicits.map(l => `<div class="imp">${esc(l)}</div>`).join("");
+  if (it.mods.length) body += sep + it.mods.map(l => `<div class="${modClass(l)}">${esc(l)}</div>`).join("");
+  if (note && note.startsWith("Step: ")) body += sep + `<div class="tag" style="color:var(--gold2)">${esc(note.slice(6))}</div>`;
+  else if (note) body += sep + `<div class="tag" style="color:var(--green)">Picked for: ${esc(note)}</div>`;
+  return `<div class="poe"><div class="hd ${it.rarity}">${esc(title)}${subtitle ? `<small>${esc(subtitle)}${slot ? " · " + esc(slot) : ""}</small>` : ""}</div><div class="bd">${body || '<span class="tag">No affixes</span>'}</div></div>`;
+}
+const AREA = { "Weapon 1": "w1", "Weapon 2": "w2", "Helmet": "helm", "Body Armour": "body", "Gloves": "glov", "Boots": "boots",
+  "Amulet": "amu", "Ring 1": "ring1", "Ring 2": "ring2", "Belt": "belt" };
+// (17 Dec, LVL-01) THE GEAR SECTION FOLLOWS THE STEP picked on the tree. At a leveling step it shows what a character of
+// that level can wear (leveling.py's step gear: items the level already allows stay, the rest are the final items scaled
+// down by levelgear10.lua); at the final step, the final gear.
+const swapTiles = (bySlot, tile) => { const t = ["Weapon 1 Swap", "Weapon 2 Swap"].filter(sl => bySlot[sl]).map(tile).join(""); return t ? `<span class="swaplab">Weapon set 2</span>${t}` : ""; }; // (20 Dec, COMM-05)
+function gearTiles(items, notes, why) {
+  const bySlot = {}; items.forEach(i => { if (i.slot !== "Jewel") bySlot[i.slot] = i; });
+  const tile = (slot, style, w) => {
+    if (bySlot[slot]) return slotTile(slot, bySlot[slot], style, w || bySlot[slot].note || "");
+    if (notes[slot]) {
+      const m = String(notes[slot]).match(/from level (\d+)/);
+      return `<div class="slot empty" style="${style}" data-tip="${tipKey(`<div class="nt"><b>${esc(slot)}</b><div class="sub">${esc(notes[slot])}</div></div>`)}"><span class="ph" style="font:600 11px var(--head);color:var(--muted);padding:6px 4px 14px;text-align:center;display:block">${m ? `Lv ${m[1]}+` : "later"}</span><span class="sl">${esc(slot)}</span></div>`;
+    }
+    return slotTile(slot, null, style);
+  };
+  const doll = Object.entries(AREA).map(([slot, area]) => tile(slot, `grid-area:${area}`)).join("");
+  const belt = ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3", "Charm 4", "Charm 5", "Charm 6"]
+    .filter((sl, n) => n < 5 || bySlot[sl] || notes[sl]).map(sl => tile(sl, "", (why || {})[sl])).join("");
+  const jewels = items.filter(i => i.slot === "Jewel").map((i, n) => slotTile(`Jewel ${n + 1}`, i, "", i.note || "")).join("");
+  const swap = swapTiles(bySlot, sl => tile(sl, ""));
+  return { doll, belt, jewels, swap };
+}
+function stepGearNote(g, level) {
+  if (g.how === "final") return `Step: The final item: level ${level} can already wear it.`;
+  if (g.how === "plain") return `Step: A plain ${g.base || "base"} with no affixes assumed${g.note ? ` (${g.note})` : ""}.`;
+  return `Step: The final item as a level ${level} character finds it: the newest base this level allows, each affix at the best tier an item level ${level} rolls (at the same share of its top as the final item's), no quality. Look for items like this on drops or vendors.`;
+}
+function showStepGear(root, b, row) {
+  const wrap = root.querySelector(".gearwrap");
+  if (!wrap) return;
+  const final = !row || !Array.isArray(row.gear) || row.level >= (b.level || 90);
+  const why = {}; (b.charms || []).forEach(c => why[c.slot] = c.why);
+  let items = b.items || [];
+  const notes = {};
+  if (!final) {
+    items = row.gear.filter(g => g.raw).map(g => ({ slot: g.slot, raw: g.raw, nodeId: g.nodeId, note: stepGearNote(g, row.level) }));
+    row.gear.filter(g => !g.raw && g.slot !== "Jewel").forEach(g => { notes[g.slot] = g.note || "not yet"; });
+  }
+  const t = gearTiles(items, notes, final ? why : {});
+  const dollEl = wrap.querySelector(".doll"), beltEl = wrap.querySelector(".beltrow");
+  if (dollEl) dollEl.innerHTML = t.doll;
+  if (beltEl) beltEl.innerHTML = t.belt;
+  const swapEl = wrap.querySelector(".swaprow");
+  if (swapEl) swapEl.innerHTML = t.swap;
+  let jr = wrap.querySelector(".jewelrow");
+  if (t.jewels) {
+    if (!jr && beltEl) { jr = document.createElement("div"); jr.className = "jewelrow"; beltEl.after(jr); }
+    if (jr) jr.innerHTML = t.jewels;
+  } else if (jr) jr.innerHTML = "";
+  const head = root.querySelector(".gearstep"), note = root.querySelector(".gearnote");
+  const old = row && !Array.isArray(row.gear) && row.level < (b.level || 90);
+  if (head) head.textContent = old ? `· final gear (this result was made before the plan had gear for each level)` : final ? (row ? `· final, level ${b.level || 90}` : "") : `· at level ${row.level}, the step picked on the tree`;
+  if (note) {
+    note.style.display = final ? "none" : "";
+    note.innerHTML = final ? "" : `What a level ${row.level} character can wear: items this level already allows stay as they are; the rest are the final items scaled down (the newest base this level allows, each affix at the best tier an item level ${row.level} rolls, no quality, runes this level allows). Empty slots say when their item comes in. Pick the last step for the final gear.`;
+  }
+  wireGear(root);
+}
+function slotTile(slot, it, style = "", note = "") {
+  if (!it) return `<div class="slot empty" style="${style}"><span class="sl">${esc(slot)}</span></div>`;
+  const p = parseItem(it.raw);
+  const nm = p.rarity === "UNIQUE" ? p.name : p.base;
+  const tip = tipKey(itemTip(it.raw, slot, note));
+  const src = ICONS[nm] || ICONS[p.base];
+  return `<div class="slot r-${p.rarity}" style="${style}" data-tip="${tip}" data-raw="${esc(it.raw)}" data-slot="${esc(slot)}" data-note="${esc(note)}">
+    ${src ? `<img src="${esc(src)}" alt="${esc(nm)}" onerror="imgErr(this)">` : `<span class="ph" style="font:600 12px var(--head);color:var(--gold);padding:4px;text-align:center">${esc(nm)}</span>`}
+    <span class="sl">${esc(slot)}</span></div>`;
+}
+
+/* ------------------------------------------------------------------ passive tree */
+let TREE = null, TREE_LOADING = null;
+const SPR = {};
+async function loadTree() {
+  if (TREE) return TREE;
+  if (!TREE_LOADING) TREE_LOADING = (async () => {
+    const t = await (await fetch(DATA + "tree.json")).json();
+    await Promise.all(["skills", "skills-disabled", "frame", "jewel"].map(async n => {
+      try {
+        const meta = await (await fetch(GGG + n + ".json")).json();
+        const img = new Image(); img.src = GGG + n + ".webp";
+        await img.decode();
+        SPR[n] = { img, frames: meta.frames, k: 1 / parseFloat(meta.meta.scale || 1) };
+      } catch (e) { /* draw plain shapes instead */ }
+    }));
+    TREE = t;
+    return t;
+  })();
+  return TREE_LOADING;
+}
+function sprite(sheet, key) {
+  const s = SPR[sheet]; if (!s) return null;
+  const f = s.frames[key]; return f ? { img: s.img, f: f.frame, k: s.k } : null;
+}
+// node radius in tree units: GGG's sprites are at scale 0.5, so a 51 px frame is 102 units across
+const NODE_R = { n: 51, N: 76, K: 109, J: 76, S: 120, A: 45 };
+const ASC_R = { n: 80, N: 103, A: 45 };
+const JEWEL_COL = { Red: "#e2574c", Green: "#5fd07a", Blue: "#5aa2ff", Prismatic: "#efe0b0" };
+// (APP-12) the pick on each "+5 to any Attribute" passive: the optimizer chooses it (OPT.tuneAttributes tries every option
+// on every one and keeps the best score) and Path of Building keeps it in the build code (AttributeOverride)
+const ATTR_COL = { Strength: "#e2574c", Dexterity: "#5fd07a", Intelligence: "#5aa2ff", Damage: "#ff9f43", Defences: "#cfc6b2", "Cost Efficiency": "#c08cff" };
+const ATTR_TXT = { Strength: "+5 Strength", Dexterity: "+5 Dexterity", Intelligence: "+5 Intelligence", Damage: "5% increased Damage",
+  Defences: "5% increased Armour, Evasion and Energy Shield", "Cost Efficiency": "5% increased Cost Efficiency" };
+const ATTR_ICON = { Strength: "plusstrength", Dexterity: "plusdexterity", Intelligence: "plusintelligence" };  // GGG's own icons
+const ATTR_TAG = { Strength: "red", Dexterity: "green", Intelligence: "blue", Damage: "orange", Defences: "silver", "Cost Efficiency": "violet" };
+// node id -> the attribute to take, for this build's passives (final tree from the build code, leveling-only ones from the plan)
+async function attrPicks(b) {
+  if (!b) return {};
+  if (b._attrPicks) return b._attrPicks;
+  const out = {};
+  try {
+    const s = String(b.code || "").replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+    if (s && typeof DecompressionStream === "function") {
+      const bin = Uint8Array.from(atob(s + "=".repeat((4 - s.length % 4) % 4)), ch => ch.charCodeAt(0));
+      const xml = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const tree = doc.getElementsByTagName("Tree")[0];
+      const specs = tree ? [...tree.getElementsByTagName("Spec")] : [];
+      const spec = specs[(parseInt(tree && tree.getAttribute("activeSpec"), 10) || 1) - 1] || specs[0];
+      const ao = spec && spec.getElementsByTagName("AttributeOverride")[0];
+      if (ao) {
+        [["strNodes", "Strength"], ["dexNodes", "Dexterity"], ["intNodes", "Intelligence"]].forEach(([k, name]) =>
+          String(ao.getAttribute(k) || "").split(",").map(x => x.trim()).filter(Boolean).forEach(id => { out[id] = name; }));
+        [...ao.getElementsByTagName("other")].forEach(o => { if (o.getAttribute("id") && o.getAttribute("dn")) out[o.getAttribute("id")] = o.getAttribute("dn"); });
+      }
+    }
+  } catch (e) { /* no picks: the passives show as plain attribute nodes */ }
+  const lv = b.leveling || {};
+  Object.entries(lv.levelingAttrs || {}).forEach(([k, v]) => { if (!out[k]) out[k] = v; });
+  const keep = new Set([...(b.treeNodes || []).map(String), ...Object.keys(lv.levelingOnly || {})]);
+  if (keep.size) Object.keys(out).forEach(k => { if (!keep.has(k)) delete out[k]; });
+  b._attrPicks = out;
+  return out;
+}
+function attrLegend(counts) {
+  return Object.keys(ATTR_COL).filter(k => (counts || {})[k]).map(k => `<span><i style="background:${ATTR_COL[k]}"></i>${esc(k)} (${counts[k]})</span>`).join("");
+}
+// GGG's Build Planner format has no field to pre-pick an attribute (developer docs: id, level_interval, weapon_set,
+// additional_text), so the pick goes in the hover text, coloured the way GGG's own example does
+function plannerAttrText(bf) {
+  if (!bf || !Array.isArray(bf.passives)) return bf;
+  const fix = t => String(t).replace(/<green>\{Take (Strength|Dexterity|Intelligence|Damage|Defences|Cost Efficiency)\}/g,
+    (m, k) => `<m>{<${ATTR_TAG[k]}>{Take ${ATTR_TXT[k]}}}`);
+  return Object.assign({}, bf, { passives: bf.passives.map(p => p && typeof p === "object" && p.additional_text ? Object.assign({}, p, { additional_text: fix(p.additional_text) }) : p) });
+}
+const nodeR = n => (n.a ? ASC_R[n.k] : NODE_R[n.k]) || 51;
+
+// class / ascendancy art from GGG's export: four 1500 px circles per class (0 = class, 1-3 = ascendancies)
+const ART = {};
+async function classArt(b) {
+  const cls = String(b.class || "").toLowerCase();
+  if (!cls) return null;
+  if (!ART[cls]) ART[cls] = (async () => {
+    const meta = await (await fetch(GGG + "background-" + cls + ".json")).json();
+    const img = new Image(); img.src = GGG + "background-" + cls + ".webp"; await img.decode();
+    return { meta, img, url: img.src };
+  })();
+  const art = await ART[cls];
+  const t = await loadTree();
+  const ci = t.classes.findIndex(c => c.name === b.class);
+  const ai = ci >= 0 ? t.classes[ci].asc.findIndex(a => a.name === b.ascendancy) : -1;
+  const keys = Object.keys(art.meta.frames);
+  const key = keys.find(k => k.endsWith(`Class${ai + 1}`)) || keys[0];
+  return { img: art.img, url: art.url, f: art.meta.frames[key].frame, W: art.meta.meta.size.w, H: art.meta.meta.size.h };
+}
+
+class TreeView {
+  constructor(canvas, opts) {
+    this.c = canvas; this.ctx = canvas.getContext("2d"); this.opts = opts;
+    this.alloc = new Set(); this.fresh = new Set(); this.refund = new Set(); this.jewels = {}; this.attrs = {};
+    this.scale = 0.05; this.ox = 0; this.oy = 0; this.levels = {};
+    this.ids = Object.keys(TREE.nodes).filter(id => opts.filter(TREE.nodes[id]));
+    const keep = new Set(this.ids);
+    this.edges = TREE.edges.filter(e => keep.has(e[0]) && keep.has(e[1]));
+    this.resize();
+    new ResizeObserver(() => { this.resize(); this.draw(); }).observe(canvas);
+    if (opts.interactive) this.bind();
+  }
+  resize() {
+    const r = this.c.getBoundingClientRect(), d = devicePixelRatio || 1;
+    this.w = r.width; this.h = r.height; this.c.width = Math.round(r.width * d); this.c.height = Math.round(r.height * d); this.dpr = d;
+  }
+  setState(alloc, fresh, refund) {
+    this.alloc = new Set(alloc.map(String)); this.fresh = new Set((fresh || []).map(String)); this.refund = new Set((refund || []).map(String));
+    for (const id of this.ids) { const n = TREE.nodes[id]; if ((n.k === "S" && (n.c || []).includes(this.opts.classIdx)) || (n.k === "A" && n.a === this.opts.ascId)) this.alloc.add(id); }
+    this.draw();
+  }
+  fit(ids, pad = 1.18) {
+    let pts = (ids || []).map(String).filter(id => TREE.nodes[id] && this.opts.filter(TREE.nodes[id])).map(id => TREE.nodes[id]);
+    if (!pts.length) pts = this.ids.map(id => TREE.nodes[id]);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    const w = Math.max(x1 - x0, 1500), h = Math.max(y1 - y0, 1500);
+    this.scale = Math.min(this.w / (w * pad), this.h / (h * pad));
+    this.ox = this.w / 2 - (x0 + x1) / 2 * this.scale; this.oy = this.h / 2 - (y0 + y1) / 2 * this.scale;
+    this.draw();
+  }
+  zoom(f, mx = this.w / 2, my = this.h / 2) {
+    const ns = Math.min(Math.max(this.scale * f, 0.012), 0.6);
+    this.ox = mx - (mx - this.ox) * ns / this.scale; this.oy = my - (my - this.oy) * ns / this.scale; this.scale = ns; this.request();
+  }
+  toTree(px, py) { return [(px - this.ox) / this.scale, (py - this.oy) / this.scale]; }
+  bind() {
+    const c = this.c; let drag = null, pinch = null;
+    c.addEventListener("wheel", e => {
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      this.zoom(Math.exp(-e.deltaY * 0.0016), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    c.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, ox: this.ox, oy: this.oy }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener("pointermove", e => {
+      if (drag && !pinch) { this.ox = drag.ox + e.clientX - drag.x; this.oy = drag.oy + e.clientY - drag.y; this.request(); hideTip(); return; }
+      const r = c.getBoundingClientRect(); this.hover(e.clientX - r.left, e.clientY - r.top, e.clientX, e.clientY);
+    });
+    c.addEventListener("pointerup", () => { drag = null; });
+    c.addEventListener("pointerleave", () => { drag = null; hideTip(); });
+    c.addEventListener("dblclick", e => { const r = c.getBoundingClientRect(); this.zoom(1.8, e.clientX - r.left, e.clientY - r.top); });
+    c.addEventListener("touchstart", e => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: this.scale }; } }, { passive: true });
+    c.addEventListener("touchmove", e => {
+      if (pinch && e.touches.length === 2) {
+        const [a, b] = e.touches, r = c.getBoundingClientRect();
+        const want = pinch.s * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d;
+        this.zoom(want / this.scale, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top);
+      }
+    }, { passive: true });
+    c.addEventListener("touchend", () => { pinch = null; });
+  }
+  hover(px, py, cx, cy) {
+    const [tx, ty] = this.toTree(px, py);
+    let best = null, bd = Infinity;
+    for (const id of this.ids) { const n = TREE.nodes[id]; const d = Math.hypot(n.x - tx, n.y - ty); if (d < bd) { bd = d; best = id; } }
+    const n = best && TREE.nodes[best];
+    if (!n || bd > Math.max(nodeR(n), 9 / this.scale) || (!n.n && !(n.s || []).length)) { hideTip(); return; }
+    const pick = this.attrs[best];
+    const pickLine = pick ? `<div class="lvl" style="color:${ATTR_COL[pick] || "var(--gold2)"}">Take ${esc(ATTR_TXT[pick] || pick)}</div>` : "";
+    const lv = this.levels[best];
+    const state = this.refund.has(best) ? `<div class="lvl" style="color:#ff8a78">Refund at the switch</div>` :
+      this.fresh.has(best) ? `<div class="lvl">New at this step</div>` : this.alloc.has(best) ? `<div class="lvl" style="color:var(--gold2)">Allocated</div>` : "";
+    showTip(`<div class="nt"><b>${esc(n.n || "")}</b>${(n.s || []).map(s => `<div class="st">${esc(s)}</div>`).join("")}${pickLine}${state}${lv ? `<div class="sub" style="margin-top:4px">Take at level ${lv[0]}${lv[1] < 100 ? `, refund at ${lv[1]}` : ""}</div>` : ""}</div>`, cx, cy);
+  }
+  request() { if (!this.pending) { this.pending = true; requestAnimationFrame(() => { this.pending = false; this.draw(); }); } }
+  draw() {
+    const ctx = this.ctx, s = this.scale, d = this.dpr, N = TREE.nodes;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const g = ctx.createRadialGradient(this.w / 2, this.h / 2, 0, this.w / 2, this.h / 2, Math.max(this.w, this.h) * .7);
+    g.addColorStop(0, "#15110c"); g.addColorStop(1, "#040403");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h);
+    const art = this.opts.art;
+    if (art && this.opts.artBehind) {  // ascendancy inset: the art fills the circle, dimmed
+      ctx.globalAlpha = .45; ctx.drawImage(art.img, art.f.x, art.f.y, art.f.w, art.f.h, 0, 0, this.w, this.h); ctx.globalAlpha = 1;
+      const v = ctx.createRadialGradient(this.w / 2, this.h / 2, this.w * .15, this.w / 2, this.h / 2, this.w * .56);
+      v.addColorStop(0, "rgba(0,0,0,.25)"); v.addColorStop(1, "rgba(0,0,0,.7)"); ctx.fillStyle = v; ctx.fillRect(0, 0, this.w, this.h);
+    }
+    ctx.setTransform(s * d, 0, 0, s * d, this.ox * d, this.oy * d);
+    if (art && !this.opts.artBehind) {  // main tree: the class art sits in the centre circle, as in the game
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 1500, 0, 7); ctx.clip(); ctx.globalAlpha = .9;
+      ctx.drawImage(art.img, art.f.x, art.f.y, art.f.w, art.f.h, -1500, -1500, 3000, 3000); ctx.restore();
+      ctx.strokeStyle = "#8a6d3b"; ctx.lineWidth = Math.max(18, 1.5 / s); ctx.beginPath(); ctx.arc(0, 0, 1500, 0, 7); ctx.stroke();
+    }
+    const [vx0, vy0] = this.toTree(-150, -150), [vx1, vy1] = this.toTree(this.w + 150, this.h + 150);
+    const vis = n => n.x > vx0 && n.x < vx1 && n.y > vy0 && n.y < vy1;
+    const path = (on) => {
+      ctx.beginPath();
+      for (const e of this.edges) {
+        const a = N[e[0]], b = N[e[1]];
+        if ((this.alloc.has(e[0]) && this.alloc.has(e[1])) !== on || (!vis(a) && !vis(b))) continue;
+        if (!e[2]) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); continue; }
+        const cx = e[3], cy = e[4], r = Math.hypot(a.x - cx, a.y - cy);
+        const a1 = Math.atan2(a.y - cy, a.x - cx), a2 = Math.atan2(b.y - cy, b.x - cx);
+        let dd = a2 - a1; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+        ctx.moveTo(a.x, a.y); ctx.arc(cx, cy, r, a1, a1 + dd, dd < 0);
+      }
+    };
+    ctx.lineCap = "round";
+    path(false); ctx.strokeStyle = "#3a3225"; ctx.lineWidth = Math.max(14, 1.25 / s); ctx.stroke();
+    path(true); ctx.strokeStyle = "rgba(240,190,90,.22)"; ctx.lineWidth = Math.max(40, 4.5 / s); ctx.stroke();
+    ctx.strokeStyle = "#f2cc72"; ctx.lineWidth = Math.max(15, 1.9 / s); ctx.stroke();
+    const detailed = s >= (this.opts.detailAt || 0.085);
+    for (const id of this.ids) {
+      const n = N[id]; if (!vis(n)) continue;
+      const on = this.alloc.has(id);
+      if (detailed) { ctx.globalAlpha = on ? 1 : .58; this.drawNode(ctx, id, n, on); ctx.globalAlpha = 1; }
+      else this.drawDot(ctx, id, n, on, s);
+    }
+    for (const [set, col] of [[this.fresh, "#8ef28e"], [this.refund, "#ff6b5b"]]) {
+      ctx.strokeStyle = col; ctx.lineWidth = Math.max(12, 1.8 / s);
+      for (const id of set) {
+        const n = N[id]; if (!n || !this.opts.filter(n) || !vis(n)) continue;
+        const r = detailed ? nodeR(n) + 24 : Math.max(nodeR(n) + 24, (n.k === "n" ? 5.5 : 7.5) / s);
+        ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.stroke();
+      }
+    }
+  }
+  drawDot(ctx, id, n, on, s) {  // zoomed out: dots, with the build's passives bright
+    const big = n.k === "N" || n.k === "J" || n.k === "A", huge = n.k === "K" || n.k === "S";
+    if (n.k === "S") {
+      ctx.strokeStyle = on ? "#f2cc72" : "#4d4334"; ctx.lineWidth = Math.max(16, (on ? 2 : 1.2) / s);
+      ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(nodeR(n), 6 / s), 0, 7); ctx.stroke(); return;
+    }
+    if (!on) {
+      ctx.fillStyle = huge ? "#7a684a" : big ? "#615339" : "#433a2c";
+      ctx.beginPath(); ctx.arc(n.x, n.y, Math.max(nodeR(n) * .55, (huge ? 2.8 : big ? 1.9 : 1.1) / s), 0, 7); ctx.fill();
+      return;
+    }
+    const r = Math.max(nodeR(n) * .7, (huge ? 5.4 : big ? 4.2 : 2.7) / s);
+    ctx.fillStyle = "#140f07"; ctx.beginPath(); ctx.arc(n.x, n.y, r + 1.3 / s, 0, 7); ctx.fill();
+    ctx.fillStyle = ATTR_COL[this.attrs[id]] || (n.k === "J" ? (JEWEL_COL[this.jewels[id]] || JEWEL_COL.Prismatic) : huge ? "#fff1c8" : big ? "#ffd884" : "#f0c86a");
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill();
+    if (big || huge) { ctx.strokeStyle = "#fff6dc"; ctx.lineWidth = 1 / s; ctx.stroke(); }
+  }
+  drawNode(ctx, id, n, on) {  // zoomed in: GGG's icons and frames
+    const r = nodeR(n);
+    if (n.k === "S") {
+      ctx.fillStyle = on ? "#2b2211" : "#15120d"; ctx.strokeStyle = on ? "#f0c86a" : "#4a4031"; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill(); ctx.stroke(); return;
+    }
+    const pre = n.k === "K" ? "keystone" : n.k === "N" ? "notable" : "normal";
+    const pick = on ? this.attrs[id] : null;
+    let iname = n.i;
+    if (pick && ATTR_ICON[pick] && n.i) { const alt = n.i.replace(/[^/]+$/, ATTR_ICON[pick] + ".png"); if (sprite("skills", `${pre}Active:${alt}`)) iname = alt; }
+    const ic = iname && n.k !== "J" && n.k !== "A" ? sprite(on ? "skills" : "skills-disabled", `${pre}${on ? "Active" : "Inactive"}:${iname}`) : null;
+    if (ic) {
+      const w = ic.f.w * ic.k, h = ic.f.h * ic.k;
+      ctx.save(); ctx.beginPath(); ctx.arc(n.x, n.y, Math.min(w, h) / 2, 0, 7); ctx.clip();
+      ctx.drawImage(ic.img, ic.f.x, ic.f.y, ic.f.w, ic.f.h, n.x - w / 2, n.y - h / 2, w, h); ctx.restore();
+    } else if (n.k !== "J" && n.k !== "A") { ctx.fillStyle = on ? "#7a6233" : "#2a241b"; ctx.beginPath(); ctx.arc(n.x, n.y, r * .6, 0, 7); ctx.fill(); }
+    if (n.k === "J" && on) {
+      const jw = sprite("jewel", `jewel:JewelSocketActive${this.jewels[id] || "Prismatic"}`);
+      if (jw) { const w = jw.f.w * jw.k; ctx.drawImage(jw.img, jw.f.x, jw.f.y, jw.f.w, jw.f.h, n.x - w / 2, n.y - w / 2, w, w); }
+    }
+    let fk;
+    if (n.k === "A") fk = "frame:AscendancyStartNode";
+    else if (n.a) fk = `frame:AscendancyFrame${n.k === "N" ? "Notable" : "Normal"}${on ? "Allocated" : "Unallocated"}`;
+    else fk = { n: on ? "frame:PSSkillFrameActive" : "frame:PSSkillFrame", N: `frame:NotableFrame${on ? "Allocated" : "Unallocated"}`,
+      K: `frame:KeystoneFrame${on ? "Allocated" : "Unallocated"}`, J: `frame:JewelFrame${on ? "Allocated" : "Unallocated"}` }[n.k];
+    const fr = fk && sprite("frame", fk);
+    if (fr) { const w = fr.f.w * fr.k, h = fr.f.h * fr.k; ctx.drawImage(fr.img, fr.f.x, fr.f.y, fr.f.w, fr.f.h, n.x - w / 2, n.y - h / 2, w, h); }
+    else { ctx.strokeStyle = on ? "#f0c86a" : "#4a4031"; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(n.x, n.y, r * .8, 0, 7); ctx.stroke(); }
+    if (pick && ATTR_COL[pick]) { ctx.strokeStyle = ATTR_COL[pick]; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(n.x, n.y, r + 8, 0, 7); ctx.stroke(); }
+  }
+}
+
+async function mountTree(root, b) {
+  const box = root.querySelector(".treebox");
+  if (!box) return;
+  let t;
+  try { t = await loadTree(); } catch (e) { box.innerHTML = `<div class="hint" style="padding:16px">The passive tree picture couldn't load (${esc(e.message)}).</div>`; return; }
+  const classIdx = t.classes.findIndex(c => c.name === b.class);
+  const ascEntry = classIdx >= 0 ? t.classes[classIdx].asc.find(a => a.name === b.ascendancy) : null;
+  const ascId = ascEntry ? ascEntry.id : null;
+  let art = null;
+  try { art = await classArt(b); } catch (e) { /* no art */ }
+  const main = new TreeView(box.querySelector("canvas.main"), { interactive: true, classIdx, ascId, art, filter: n => !n.a });
+  const ascView = ascId ? new TreeView(box.querySelector(".ascbox canvas"), { interactive: false, classIdx, ascId, art, artBehind: true, detailAt: 0.03, filter: n => n.a === ascId }) : null;
+  if (!ascView) box.querySelector(".ascbox").style.display = "none";
+  const jewels = {};  // socket -> colour of the planned jewel
+  (b.items || []).filter(i => i.slot === "Jewel" && i.nodeId).forEach(i => {
+    const base = parseItem(i.raw).base;
+    jewels[String(i.nodeId)] = /Ruby/.test(base) ? "Red" : /Emerald/.test(base) ? "Green" : /Sapphire/.test(base) ? "Blue" : "Prismatic";
+  });
+  main.jewels = jewels;
+  main.attrs = await attrPicks(b);
+  const lv = b.leveling || {};
+  const levels = {};
+  [lv.intervals, lv.levelingOnly, lv.ascIntervals].forEach(m => Object.entries(m || {}).forEach(([k, v]) => levels[k] = v));
+  main.levels = levels; if (ascView) ascView.levels = levels;
+  const steps = (lv.rows || []).map(r => ({ label: `Lv ${r.level}`, sub: r.respec ? "switch" : (r.stage === "leveling" ? (r.skill || lv.levelingSkill || "leveling") : ""), tree: r.tree || [], fresh: r.fresh || [], refund: r.refund || [], row: r }));
+  const finalTree = b.treeNodes || [];
+  if (!steps.length || steps[steps.length - 1].row.level < b.level) steps.push({ label: "Final", sub: `level ${b.level}`, tree: finalTree, fresh: [], refund: [] });
+  const stepsEl = root.querySelector(".steps"), info = root.querySelector(".stepinfo");
+  stepsEl.innerHTML = steps.length > 1 ? steps.map((s, i) => `<button class="step ${s.row && s.row.respec ? "sw" : ""}" data-i="${i}">${esc(s.label)}${s.sub ? `<small>${esc(s.sub)}</small>` : ""}</button>`).join("") : "";
+  const show = (i, fit) => {
+    const s = steps[i];
+    stepsEl.querySelectorAll(".step").forEach((el, k) => el.classList.toggle("on", k === i));
+    main.setState(s.tree, s.fresh, s.refund);
+    if (ascView) ascView.setState(s.tree, s.fresh, []);
+    if (fit) { main.fit(finalTree.length ? finalTree : s.tree); if (ascView) ascView.fit(ascView.ids, 1.45); }
+    info.innerHTML = s.row ? stepInfo(s.row, main.attrs) : "";
+    info.style.display = s.row ? "" : "none";
+    showStepGear(root, b, s.row || null);
+  };
+  stepsEl.querySelectorAll(".step").forEach(el => el.onclick = () => show(+el.dataset.i));
+  box.querySelector(".fit").onclick = () => main.fit(finalTree.length ? finalTree : steps[0].tree);
+  box.querySelector(".zin").onclick = () => main.zoom(1.4);
+  box.querySelector(".zout").onclick = () => main.zoom(1 / 1.4);
+  show(steps.length - 1, true);
+}
+
+function stepInfo(r, picks) {
+  const ac = ids => { const c = {}; (ids || []).forEach(id => { const k = picks && picks[String(id)]; if (k) c[k] = (c[k] || 0) + 1; }); return c; };
+  const aline = c => Object.keys(ATTR_COL).filter(k => c[k]).map(k => `<span style="color:${ATTR_COL[k]}">${c[k]} ${esc(k)}</span>`).join(" · ");
+  const allA = ac(r.tree), newA = ac(r.fresh);
+  const attrHtml = Object.keys(allA).length ? `<div class="hint">Attribute passives: ${aline(allA)}${Object.keys(newA).length ? ` (new at this step: ${aline(newA)})` : ""}</div>` : "";
+  const sk = gemChip(r.skill, { main: true, level: r.gemLevel, sub: !r.gemLevel && r.availableFrom ? `from level ${r.availableFrom}` : "" });
+  const sups = (r.supports || []).map(x => gemChip(x, { size: 28, kind: "Support" })).join("");
+  const util = (r.utility || []).map(u => gemChip(u, { size: 28, cut: /\(level/.test(u) })).join("");
+  const pas = [...(r.newKeystones || []).map(k => `<span class="pill key">${esc(k)}</span>`), ...(r.newNotables || []).map(n => `<span class="pill">${esc(n)}</span>`)].join("");
+  const resp = r.respec ? `<div class="warnline">Switch: refund ${r.respec.refund} leveling passives (red rings) and take ${r.respec.take} main-build ones</div>` : "";
+  return `<div class="box"><h5>Skill at level ${r.level}${r.stage === "leveling" ? " · leveling" : ""}</h5>${sk}
+      <div class="gems" style="margin-top:10px;gap:8px">${sups || '<span class="sub">no support sockets yet</span>'}</div></div>
+    <div class="box"><h5>Passives by now · ${r.points} points${r.ascPoints ? ` · ${r.ascPoints} ascendancy` : ""}</h5>${resp}
+      <div class="pills">${pas || '<span class="sub">no new notables</span>'}</div>
+      ${r.otherPassives ? `<div class="hint">+ ${r.otherPassives} small passives. Green rings on the tree mark everything new since the last step.</div>` : ""}${attrHtml}
+      ${(r.newAscendancy || []).length ? `<h5 style="margin-top:12px">New ascendancy</h5><div class="pills">${r.newAscendancy.map(a => `<span class="pill key">${esc(a)}</span>`).join("")}</div>` : ""}</div>
+    <div class="box"><h5>Weapon base</h5>${r.weapon ? `<div class="gem">${icon(r.weapon, 44)}<div><span class="nm">${esc(r.weapon)}</span><span class="lv">best base by this level</span></div></div>` : '<span class="sub">-</span>'}
+      ${util ? `<h5 style="margin-top:14px">Buffs, curse &amp; mark</h5><div class="gems" style="gap:8px">${util}</div>` : ""}</div>`;
+}
+
+/* ------------------------------------------------------------------ build card */
+async function applyPortrait(el, b) {
+  try {
+    const a = await classArt(b);
+    if (!a) return;
+    const k = el.offsetWidth / a.f.w;
+    el.style.backgroundImage = `url(${a.url})`;
+    el.style.backgroundSize = `${a.W * k}px ${a.H * k}px`;
+    el.style.backgroundPosition = `${-a.f.x * k}px ${-a.f.y * k}px`;
+  } catch (e) { /* plain circle */ }
+}
+
+function buildCard(b, title) {
+  const s = b.stats || {};
+  const mainGems = (b.gems && b.gems[0]) || [];
+  const sup = (b.supports || mainGems.slice(1)).map(x => typeof x === "string" ? { name: x } : x);
+  const mainSkill = mainGems[0] || b.skill || "";
+  const others = (!b.buffs && !b.utility) ? (b.gems || []).slice(1).filter(g => g && g.length) : [];  // "Improve my character"
+  const bs = b.before && b.before.stats;
+  const delta = k => {
+    if (!bs || !bs[k]) return "";
+    const d = (s[k] / bs[k] - 1) * 100;
+    return Math.abs(d) < 0.5 ? "" : `<em class="delta ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${fmt(d)}%</em>`;
+  };
+  const ascName = b.ascendancy && b.ascendancy !== "None" ? b.ascendancy : b.class;
+  const res = [["Fire", "fire"], ["Cold", "cold"], ["Lightning", "lightning"], ["Chaos", "chaos"]]
+    .map(([r, c]) => `<span class="${c} ${(s[r + "Resist"] || 0) < (r === "Chaos" ? 0 : 75) ? "low" : ""}">${r} ${fmt(s[r + "Resist"])}%</span>`).join("");
+  const misc = [
+    s.Armour > 0 ? `<span class="misc">Armour <b>${fmt(s.Armour)}</b></span>` : "",
+    s.Evasion > 0 ? `<span class="misc">Evasion <b>${fmt(s.Evasion)}</b></span>` : "",
+    s.Spirit > 0 ? `<span class="misc">Spirit left <b>${fmt(s.SpiritUnreserved)}</b> of ${fmt(s.Spirit)}</span>` : "",
+    `<span class="misc">Mana cost <b>${fmt(s.ManaPerSecondCost, 1)}</b>/s</span>`,
+    s.ProjectileCount > 1 ? `<span class="misc">Projectiles <b>${fmt(s.ProjectileCount)}</b></span>` : "",
+  ].join("");
+  const before = b.before && b.before.stats ? `<div class="hint">Before: ${fmt(b.before.stats.DPS)} DPS · ${fmt(b.before.stats.Life)} life · ${fmt(b.before.stats.EnergyShield)} ES · ${fmt(b.before.stats.TotalEHP)} eHP</div>` : "";
+  const items = b.items || [];
+  const bySlot = {}; items.forEach(i => { if (i.slot !== "Jewel") bySlot[i.slot] = i; });
+  const doll = Object.entries(AREA).map(([slot, area]) => slotTile(slot, bySlot[slot], `grid-area:${area}`)).join("");
+  const why = {}; (b.charms || []).forEach(c => why[c.slot] = c.why);
+  // (13 Dec, ITM-069) 1.0 belts can hold up to six charms; slots 4-6 show only when filled
+  const belt = ["Flask 1", "Flask 2", "Charm 1", "Charm 2", "Charm 3", "Charm 4", "Charm 5", "Charm 6"]
+    .filter((sl, n) => n < 5 || bySlot[sl]).map(sl => slotTile(sl, bySlot[sl], "", why[sl] || "")).join("");
+  const jewels = items.filter(i => i.slot === "Jewel").map((i, n) => slotTile(`Jewel ${n + 1}`, i)).join("");
+  const swap = swapTiles(bySlot, sl => slotTile(sl, bySlot[sl]));
+  const uniq = Object.entries(b.uniques || {}).flatMap(([slot, list]) => list.map(u => {
+    const nm = u.name.split(",")[0];
+    return `<div class="ucard">${icon(nm, 46, "border-color:#c7773a66")}<div><div class="nm">${esc(nm)}</div><div class="sub" style="font-size:12px">${esc(slot)} · level ${u.level} · ${Math.exp(u.gain) >= 1 ? "+" : "−"}${fmt(Math.abs(Math.exp(u.gain) - 1) * 100)}% score${u.price != null ? ` · ${u.price < 0.1 ? "under 0.1" : "~" + (u.price >= 10 ? fmt(u.price) : fmt(u.price, 1))} div` : ""}</div></div></div>`;
+  })).join("");
+  const attrs = b.attributeNodes || {};
+  const lv = b.leveling;
+  const lvHead = lv ? (lv.levelingSkill && lv.switchLevel
+    ? `${lv.starterSkill ? `Start with <b>${esc(lv.starterSkill)}</b> until level <b>${lv.starterUntil}</b> (when ${esc(lv.levelingSkill)}'s gem comes out). ` : ""}Level with <b>${esc(lv.levelingSkill)}</b>, then switch to <b>${esc(lv.mainSkill)}</b> at level <b>${lv.switchLevel}</b>. ${(lv.notes || []).map(esc).join(" ")}`
+    : `Use <b>${esc(lv.mainSkill)}</b> from level ${lv.mainFrom || 1}. ${(lv.notes || []).map(esc).join(" ")}`) : "";
+  return `<div class="build">
+    <div class="hero">
+      <div class="portrait" data-portrait="1"></div>
+      <div><div class="eyebrow">${esc(b.class)}${b.ascendancy && b.ascendancy !== "None" ? " · " + esc(b.ascendancy) : ""} · level ${b.level}</div>
+        <h2>${esc(title || `${ascName} · ${mainSkill}`)}</h2>
+        <div class="meta">${b.pointsUsed}/${b.pointsBudget} passive points · ${b.ascUsed}/8 ascendancy points${b.seconds ? ` · planned in ${fmt(b.seconds)}s` : ""}</div>${before}</div>
+      <div class="mainskill">${icon(mainSkill, 76, "border-color:var(--gold);border-radius:14px;box-shadow:0 0 24px #c8a46455")}</div>
+    </div>
+    <div class="section">
+      <div class="statgrid">
+        <div class="stat big"><b>${fmt(s.DPS)}${delta("DPS")}</b><span>DPS (Path of Building)</span></div>
+        <div class="stat"><b>${fmt(s.TotalEHP)}${delta("TotalEHP")}</b><span>Effective HP</span></div>
+        <div class="stat"><b>${fmt(s.Life)}${delta("Life")}</b><span>Life</span></div>
+        <div class="stat"><b>${fmt(s.EnergyShield)}${delta("EnergyShield")}</b><span>Energy shield</span></div>
+        <div class="stat"><b>${fmt(s.Speed, 2)}</b><span>Uses / second</span></div>
+        <div class="stat"><b>${fmt(s.CritChance, 1)}%</b><span>Crit chance</span></div>
+        <div class="stat"><b>${s.AreaOfEffectRadiusMetres ? fmt(s.AreaOfEffectRadiusMetres, 1) + " m" : "-"}</b><span>Area radius</span></div>
+      </div>
+      <div class="res">${res}${misc}</div>
+    </div>
+    <div class="section">
+      <h3>Skills</h3>
+      <div class="gems">${gemChip(mainSkill, { main: true, kind: "Main skill" })}<span class="link">⟶</span>${sup.map(g => gemChip(g.name, { lineage: g.lineage, kind: g.lineage ? "Lineage support" : "Support" })).join("")}</div>
+      ${sup.some(g => g.lineage) ? `<div class="hint"><span style="color:var(--lineage)">Purple</span> = lineage support.</div>` : ""}
+      <div class="cols" style="margin-top:6px">
+        ${(b.buffs || []).length ? `<div><h4>Persistent buffs (Spirit)</h4><div class="gems">${b.buffs.map(n => gemChip(n, { kind: "Persistent buff", cut: /\(level/.test(n) })).join("")}</div></div>` : ""}
+        ${others.length ? `<div style="grid-column:1/-1"><h4>Other skills</h4><div class="gems">${others.map(g => gemChip(g[0], { kind: "Skill", note: g.length > 1 ? "Supports: " + g.slice(1).map(n10).join(", ") : "" })).join("")}</div></div>` : ""}
+        ${(b.utility || []).length ? `<div><h4>${b.utility.every(u => u.kind === "curse" || u.kind === "mark") ? "Curse &amp; mark" : "Second buttons"}</h4><div class="gems">${b.utility.map(u => gemChip(u.label || u.name, { kind: ({ curse: "Curse", mark: "Mark", generator: "Charge builder", addon: "Second button", ladder: "Helper skill (ladder pair)" })[u.kind] || "Second button", cut: !!(u.label && /\(level/.test(u.label)) })).join("")}</div></div>` : ""}
+      </div>
+    </div>
+    <div class="section">
+      <h3>Passive tree${lv ? " &amp; leveling plan" : ""}</h3>
+      ${lv ? `<div class="hint" style="margin:-4px 0 12px">${lvHead}</div>` : ""}
+      <div class="steps"></div>
+      <div class="treebox">
+        <canvas class="main"></canvas>
+        <div class="ascbox"><canvas></canvas></div>
+        <div class="legend"><span><i style="background:#f0c86a"></i>Allocated</span><span><i style="border:2px solid #8ef28e;box-sizing:border-box"></i>New at this step</span>${attrLegend(attrs)}${lv && lv.switchLevel ? `<span><i style="border:2px solid #ff6b5b;box-sizing:border-box"></i>Refund at the switch</span>` : ""}</div>
+        <div class="treetools"><button class="zin" title="Zoom in">+</button><button class="zout" title="Zoom out">−</button><button class="fit" title="Fit">⤢</button></div>
+      </div>
+      <div class="hint">Scroll or pinch to zoom (double-click zooms in), drag to move, hover a passive for its stats and the level to take it. Each attribute passive shows the attribute to pick: its icon and ring are red for Strength, green for Dexterity and blue for Intelligence. Tree data and art: <a href="https://github.com/grindinggear/poe2-skilltree-export" target="_blank" rel="noopener">GGG's official export</a>.</div>
+      <div class="stepinfo"></div>
+      ${lv ? `<details style="margin-top:14px"><summary>Leveling table</summary>${levelingTable(lv)}</details>` : ""}
+      <div class="cols" style="margin-top:8px">
+        <div><h4>Keystones</h4><div class="pills">${(b.keystones || []).map(n => `<span class="pill key">${esc(n)}</span>`).join("") || '<span class="sub">none</span>'}</div>
+          <h4>Ascendancy</h4><div class="pills">${(b.ascendancyNodes || []).map(n => `<span class="pill key">${esc(n)}</span>`).join("") || '<span class="sub">none</span>'}</div>
+          <h4>Attribute nodes</h4><div class="sub"><span style="color:${ATTR_COL.Strength}">Strength ${attrs.Strength || 0}</span> · <span style="color:${ATTR_COL.Dexterity}">Dexterity ${attrs.Dexterity || 0}</span> · <span style="color:${ATTR_COL.Intelligence}">Intelligence ${attrs.Intelligence || 0}</span>${['Damage', 'Defences', 'Cost Efficiency'].filter(k => attrs[k]).map(k => ` · ${k} ${attrs[k]}`).join('')}${(attrs.Damage || attrs.Defences || attrs['Cost Efficiency']) ? ' (Traveller\'s Wisdom: 5% each)' : ''}</div></div>
+        <div><h4>Notable passives (${(b.notables || []).length})</h4><div class="pills">${(b.notables || []).map(n => `<span class="pill">${esc(n)}</span>`).join("")}</div></div>
+      </div>
+    </div>
+    ${items.length ? `<div class="section">
+      <h3>Gear <span class="gearstep" style="font:400 13px var(--body);color:var(--muted)"></span></h3>
+      <div class="hint gearnote" style="display:none;margin:-4px 0 10px"></div>
+      <div class="gearwrap">
+        <div><div class="doll">${doll}</div><div class="beltrow">${belt}</div><div class="swaprow">${swap}</div>${jewels ? `<div class="jewelrow">${jewels}</div>` : ""}</div>
+        <div class="itemcard" data-detail="1"><div class="hint" style="padding:16px">Hover or click an item to see it here.</div></div>
+      </div>
+      <div class="hint">Runes and soul cores are picked last, with every other item in place; ones with downsides are tried too and kept only when the build comes out ahead.
+      Flasks and charms are judged by what they do in a 60-second boss fight and left switched off in the numbers. Charm order: anything you're already immune to is skipped; Thawing and Stone first
+      (<a href="https://game8.co/games/Path-of-Exile-2/archives/497192" target="_blank" rel="noopener">Game8's charm guide</a>), then charms that improve your numbers, then other immunities.</div>
+    </div>` : ""}
+    ${uniq ? `<div class="section"><h3>Best uniques within your price limit</h3><div class="uniq">${uniq}</div></div>` : ""}
+    <div class="section">
+      <h3>Take it into the game</h3>
+      ${b.buildFile ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="small savebuild">Save to the game's Build Planner</button><button class="small dlbuild">Download .build file</button></div>
+      <div class="hint savemsg">Saves into Documents\\My Games\\Path of Exile 2\\BuildPlanner. The game shows the passives to take (with levels), your gems, the planned gear, flasks, charms and the jewel for each socket.</div>` : ""}
+      <h4>Path of Building code</h4>
+      <div class="code"><textarea readonly>${esc(b.code)}</textarea><button class="small copy">Copy</button></div>
+      <div class="hint">Path of Building (PoE2) → Import/Export Build → paste. ${b.gearPlanned ? "Every gear slot is planned, and the resistances come from that gear." : (b.before ? "Your own gear is kept." : "Gear isn't planned, so decent rares are assumed.")}
+      Item and skill art © Grinding Gear Games, via <a href="https://repoe-fork.github.io/" target="_blank" rel="noopener">RePoE</a>.</div>
+    </div>
+  </div>`;
+}
+
+function levelingTable(lv) {
+  const rows = (lv.rows || []).map(r => {
+    const pas = [...(r.newKeystones || []).map(k => `<b>${esc(k)}</b>`), ...(r.newNotables || []).map(esc)].join(", ");
+    const other = r.otherPassives ? `${pas ? " + " : ""}${r.otherPassives} small` : "";
+    return `<tr class="${r.respec ? "switch" : ""}"><td><b>${r.level}</b><div class="sub">${r.points} pts${r.ascPoints ? ` · ${r.ascPoints} asc` : ""}</div></td>
+      <td>${esc(r.skill)}${r.gemLevel ? ` <span class="sub">(gem ${r.gemLevel})</span>` : r.availableFrom ? ` <span class="sub">(from level ${r.availableFrom})</span>` : ""}<div class="sub">${(r.supports || []).map(esc).join(" · ")}</div></td>
+      <td>${r.respec ? `<div class="warn">Switch: refund ${r.respec.refund}, take ${r.respec.take}</div>` : ""}${pas || other ? pas + other : '<span class="sub">-</span>'}</td>
+      <td>${(r.newAscendancy || []).map(esc).join(", ") || '<span class="sub">-</span>'}</td><td>${esc(r.weapon || "-")}</td></tr>`;
+  }).join("");
+  return `<table class="lvl"><tr><th>By level</th><th>Skill &amp; supports</th><th>Passives to add</th><th>Ascendancy</th><th>Weapon base</th></tr>${rows}</table>
+    <div class="hint">Gem levels assume you cut or upgrade gems as uncut gems drop; supports assume the 3rd socket from a Lesser Jeweller's Orb in Act 3 and the 4th/5th from Greater/Perfect ones in maps; ascendancy assumes each trial as soon as it unlocks. These timings were checked before 1.0 (November 2026); 1.0's new acts may move them.</div>`;
+}
+
+function mountBuild(root, b) {
+  const p = root.querySelector("[data-portrait]"); if (p) applyPortrait(p, b);
+  mountTree(root, b);
+  wireGear(root);
+}
+function wireGear(root) {
+  const detail = root.querySelector("[data-detail]");
+  if (detail) {
+    const pickSlot = el => { root.querySelectorAll(".slot.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
+      const raw = el.dataset.raw, nm = parseItem(raw);
+      const src = ICONS[nm.rarity === "UNIQUE" ? nm.name : nm.base] || ICONS[nm.base];
+      detail.innerHTML = `${src ? `<div style="text-align:center;padding:14px 0 0"><img src="${esc(src)}" style="max-height:120px;filter:drop-shadow(0 6px 12px #000)"></div>` : ""}${itemTip(raw, el.dataset.slot, el.dataset.note)}`; };
+    root.querySelectorAll(".slot[data-raw]").forEach(el => { if (el.dataset.wired) return; el.dataset.wired = "1"; el.addEventListener("click", () => pickSlot(el)); el.addEventListener("mouseenter", () => pickSlot(el)); });
+    const first = root.querySelector('.slot[data-slot="Weapon 1"]') || root.querySelector(".slot[data-raw]");
+    if (first) pickSlot(first);
+  }
+}
+
+/* ------------------------------------------------------------------ the phone page (APP-17) */
+const when = t => { const d = new Date(t * 1000); return isNaN(d) ? "" : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
+const KEY = "poe2-builds-cache";
+function saved() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function keep(name, data) { try { const s = saved(); s[name] = data; localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage full or off */ } }
+async function getJSON(name) {
+  try {
+    const r = await fetch(DATA + name + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (name === "builds/index.json") keep(name, d);
+    return d;
+  } catch (e) {
+    const s = saved()[name];
+    if (s) { s.__offline = true; return s; }
+    throw e;
+  }
+}
+function titleOf(c) { return c.name || `${c.ascendancy || c["class"] || ""} · ${c.skill || "build"}`; }
+async function showList() {
+  document.title = "Finished builds · PoE2 Optimizer";
+  $("#back").setAttribute("href", "/poe2/");
+  const v = $("#view");
+  let d;
+  try { d = await getJSON("builds/index.json"); }
+  catch (e) { v.innerHTML = `<p class="note err">Couldn't load the builds (${esc(e.message)}). Your PC sends them every 10 minutes while the optimizer runs.</p>`; $("#status").textContent = ""; return; }
+  const list = (d && d.builds) || [];
+  $("#status").textContent = list.length ? `${list.length} build${list.length > 1 ? "s" : ""}, newest first${d.__offline ? " · offline copy" : ""}` : "";
+  if (!list.length) { v.innerHTML = `<p class="note">No finished builds yet. When a run finishes, your PC sends its build here within about 10 minutes.</p>`; return; }
+  ICONS = {};
+  v.innerHTML = `<div class="blist">${list.map(c => {
+    ICONS[c.skill] = artUrl(c.icon);
+    const nums = [c.dps != null ? `DPS ${fmt(c.dps)}` : "", c.ehp != null ? `eHP ${fmt(c.ehp)}` : "", c.life != null ? `Life ${fmt(c.life)}` : ""].filter(Boolean).join(" · ");
+    return `<a class="bcard" href="#b=${encodeURIComponent(c.id)}">${icon(c.skill, 48)}<div style="min-width:0"><div class="t1">${c.pinned ? "&#9733; " : ""}${esc(titleOf(c))}</div>
+      <div class="t2">${esc(c.query || (c.kind === "optimize" ? "Pick class & skill" : ""))}</div>
+      <div class="t2">Level ${esc(c.level)}${nums ? " · " + nums : ""}${c.finished ? " · " + esc(when(+c.finished)) : ""}</div></div><span class="go">&#8250;</span></a>`;
+  }).join("")}</div><p class="note">The pick of each run, in full. Tap one to see its skills, gear, passive tree and leveling plan.</p>`;
+}
+async function showBuild(id) {
+  const v = $("#view");
+  $("#back").setAttribute("href", "#");
+  v.innerHTML = `<p class="note">Loading the build…</p>`;
+  let d;
+  try { d = await getJSON("builds/" + id + ".json"); keep("builds/" + id + ".json", d); }
+  catch (e) { v.innerHTML = `<p class="note err">Couldn't load this build (${esc(e.message)}).</p>`; return; }
+  const b = d.build || {};
+  ICONS = {}; Object.entries(d.icons || {}).forEach(([k, p]) => ICONS[k] = artUrl(p));
+  const title = (d.card && d.card.name) || `${b.ascendancy || b["class"]} · ${b.skill || ""}`;
+  document.title = title + " · PoE2 Optimizer";
+  $("#status").textContent = (d.card && d.card.finished ? "Finished " + when(+d.card.finished) : "") + (d.__offline ? " · offline copy" : "");
+  const picks = (d.picks || []).map((p, i) => `<div class="pick"><span class="rank">${i + 1}</span>${icon(p.skill, 40)}<div style="flex:1;min-width:0"><b>${esc(p.skill)}</b> · ${esc(p.ascendancy || p["class"])}
+      ${p.finalScore != null ? `<span class="sub"> · score ${fmt(p.finalScore, 2)}</span>` : ""}<div class="hint" style="margin-top:2px">${esc(p.why || "")}</div></div></div>`).join("");
+  v.innerHTML = `${d.text || picks ? `<div class="reqcard">${d.text ? `<div class="sub">You asked: <b style="color:var(--text)">${esc(d.text)}</b></div>` : ""}${picks ? `<div class="sub" style="margin-top:8px">The run's top picks (the first is shown in full below):</div>${picks}` : ""}</div>` : ""}
+    ${buildCard(b, title)}`;
+  const card = v.querySelector(".build");
+  if (card) mountBuild(card, b);
+  v.querySelectorAll("button.copy").forEach(btn => btn.onclick = () => {
+    const ta = btn.parentElement.querySelector("textarea"); ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(() => document.execCommand("copy"));
+    btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500);
+  });
+  window.scrollTo(0, 0);
+}
+function route() {
+  const m = location.hash.match(/^#b=([a-z0-9]{1,32})$/);
+  hideTip();
+  return m ? showBuild(m[1]) : showList();
+}
+// (APP-17) on a phone a tap is the hover: a gear slot already shows its item in the item card below, so its floating tip is
+// skipped there; any tip closes when the page scrolls
+document.addEventListener("mouseover", e => { if (e.target.closest(".doll, .beltrow, .swaprow, .jewelrow")) hideTip(); });
+window.addEventListener("scroll", () => hideTip(), { passive: true });
+window.addEventListener("hashchange", route);
+route();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/poe2/sw.js", { scope: "/poe2/" }).catch(() => {});
+</script>
+</body>
+</html>
