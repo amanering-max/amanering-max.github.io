@@ -148,6 +148,11 @@ footer a { color: var(--cyan); text-decoration: none; }
     <h2>Your PC</h2>
     <div id="pc"><div class="empty">Checking your PC…</div></div>
   </section>
+  <section class="card" id="buildsCard">
+    <h2>Finished builds</h2>
+    <p style="margin:0 0 10px">Every finished run's pick in full, as on your PC: skills, gear, the passive tree and the leveling plan.</p>
+    <a class="btn" href="/poe2/builds.html" style="display:inline-block;text-decoration:none">Open your builds &#8250;</a>
+  </section>
   <section class="card" id="egCard">
     <h2>Endgame</h2>
     <p style="margin:0 0 10px">Conquerors of Wraeclast: the castle war, Hunting Grounds, Bloodforged modifiers and their prices, and what to do with your farm build.</p>
@@ -551,7 +556,7 @@ function renderPC() {
   if (mine.length) h += `<div class="sub">Sent from this phone</div>` + mine.map(q => `<div class="pcrow"><div class="t1"><span class="nm">${esc(q.label)}</span>
       <span class="${q.st}">${q.st === "ok" ? "✓" : q.st === "no" ? "✕" : "…"}</span></div><div class="t2">${esc(q.msg)} · ${ago(now - q.sent)}</div></div>`).join("");
   const fin = (stat && stat.finished) || [];
-  if (fin.length) h += `<div class="sub">Finished builds</div>` + fin.slice(0, 5).map(f => `<div class="pcrow"><div class="t1">
+  if (fin.length) h += `<div class="sub">Finished builds</div>` + fin.slice(0, 5).map(f => `<div class="pcrow" ${f.id ? `onclick="location.href='/poe2/builds.html#b=${encodeURIComponent(f.id)}'" style="cursor:pointer"` : ""}><div class="t1">
       <span class="nm">${esc(f.skill || "Build")}${f.ascendancy ? " (" + esc(f.ascendancy) + ")" : ""}</span></div>
       <div class="t2">${esc(f.query || "")}${num(f.dps) !== null ? " · DPS " + big(f.dps) : ""}${num(f.ehp) !== null ? " · EHP " + big(f.ehp) : ""}${f.finished ? " · " + esc(when(+f.finished)) : ""}</div></div>`).join("");
   el.innerHTML = h;
