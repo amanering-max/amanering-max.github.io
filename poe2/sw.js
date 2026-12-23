@@ -1,6 +1,6 @@
 /* PoE2 Optimizer phone app: keeps the app itself on the phone so it opens without a connection.
    The run data always comes from the network (the page keeps the last snapshot itself). */
-const CACHE = "poe2-app-v4";
+const CACHE = "poe2-app-v5";
 const SHELL = ["/poe2/", "/poe2/index.html", "/poe2/endgame.html", "/poe2/builds.html", "/poe2/manifest.webmanifest", "/poe2/icon-192.png", "/poe2/icon-512.png", "/poe2/icon-maskable-512.png"];
 
 self.addEventListener("install", e => {

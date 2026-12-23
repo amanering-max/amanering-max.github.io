@@ -1013,7 +1013,7 @@ function buildCard(b, title) {
   const mainGems = (b.gems && b.gems[0]) || [];
   const sup = (b.supports || mainGems.slice(1)).map(x => typeof x === "string" ? { name: x } : x);
   const mainSkill = mainGems[0] || b.skill || "";
-  const others = (!b.buffs && !b.utility) ? (b.gems || []).slice(1).filter(g => g && g.length) : [];  // "Improve my character"
+  const others = (!b.buffs && !b.utility) ? (b.gems || []).slice(1).filter(g => g && g.length && !(b.clearSkill && g[0] === b.clearSkill)) : [];  // "Improve my character"
   const bs = b.before && b.before.stats;
   const delta = k => {
     if (!bs || !bs[k]) return "";
@@ -1074,6 +1074,7 @@ function buildCard(b, title) {
       <div class="gems">${gemChip(mainSkill, { main: true, kind: "Main skill" })}<span class="link">⟶</span>${sup.map(g => gemChip(g.name, { lineage: g.lineage, kind: g.lineage ? "Lineage support" : "Support" })).join("")}</div>
       ${sup.some(g => g.lineage) ? `<div class="hint"><span style="color:var(--lineage)">Purple</span> = lineage support.</div>` : ""}
       <div class="cols" style="margin-top:6px">
+        ${b.clearSkill ? `<div><h4>Clear skill (maps)${b.clearSet2 ? " · weapon set 2" : ""}</h4><div class="gems">${gemChip(b.clearSkill, { kind: "Clear skill" })}${(b.clearSupports || []).map(n => gemChip(n, { kind: "Support" })).join("")}</div></div>` : ""}
         ${(b.buffs || []).length ? `<div><h4>Persistent buffs (Spirit)</h4><div class="gems">${b.buffs.map(n => gemChip(n, { kind: "Persistent buff", cut: /\(level/.test(n) })).join("")}</div></div>` : ""}
         ${others.length ? `<div style="grid-column:1/-1"><h4>Other skills</h4><div class="gems">${others.map(g => gemChip(g[0], { kind: "Skill", note: g.length > 1 ? "Supports: " + g.slice(1).map(n10).join(", ") : "" })).join("")}</div></div>` : ""}
         ${(b.utility || []).length ? `<div><h4>${b.utility.every(u => u.kind === "curse" || u.kind === "mark") ? "Curse &amp; mark" : "Second buttons"}</h4><div class="gems">${b.utility.map(u => gemChip(u.label || u.name, { kind: ({ curse: "Curse", mark: "Mark", generator: "Charge builder", addon: "Second button", ladder: "Helper skill (ladder pair)" })[u.kind] || "Second button", cut: !!(u.label && /\(level/.test(u.label)) })).join("")}</div></div>` : ""}
@@ -1103,7 +1104,7 @@ function buildCard(b, title) {
       <h3>Gear <span class="gearstep" style="font:400 13px var(--body);color:var(--muted)"></span></h3>
       <div class="hint gearnote" style="display:none;margin:-4px 0 10px"></div>
       <div class="gearwrap">
-        <div><div class="doll">${doll}</div><div class="beltrow">${belt}</div><div class="swaprow">${swap}</div>${jewels ? `<div class="jewelrow">${jewels}</div>` : ""}</div>
+        <div><div class="doll">${doll}</div><div class="beltrow">${belt}</div><div class="swaprow">${swap}</div>${b.clearSet2 && b.clearSkill ? `<div class="hint">Weapon set 2 is for the clear skill (${esc(b.clearSkill)}).</div>` : ""}${b.throwsSet2 ? `<div class="hint">Weapon set 2 is for the warband's throws${typeof b.throwsSet2 === "string" ? ` (${esc(b.throwsSet2)})` : ""}.</div>` : ""}${jewels ? `<div class="jewelrow">${jewels}</div>` : ""}</div>
         <div class="itemcard" data-detail="1"><div class="hint" style="padding:16px">Hover or click an item to see it here.</div></div>
       </div>
       <div class="hint">Runes and soul cores are picked last, with every other item in place; ones with downsides are tried too and kept only when the build comes out ahead.
