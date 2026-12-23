@@ -153,6 +153,15 @@ footer a { color: var(--cyan); text-decoration: none; }
     <p style="margin:0 0 10px">Every finished run's pick in full, as on your PC: skills, gear, the passive tree and the leveling plan.</p>
     <a class="btn" href="/poe2/builds.html" style="display:inline-block;text-decoration:none">Open your builds &#8250;</a>
   </section>
+  <section class="card" id="alertCard" hidden>
+    <h2>Run alerts</h2>
+    <p style="margin:0 0 10px" id="alState"></p>
+    <div id="alPair" hidden>
+      <textarea id="alCode" readonly rows="3" aria-label="Alert code" style="width:100%;box-sizing:border-box;font:11px/1.4 monospace;word-break:break-all;background:#0b1220;color:#9fb0c8;border:1px solid #22304a;border-radius:10px;padding:8px;margin-bottom:10px"></textarea>
+    </div>
+    <div class="btns"><button class="btn primary" id="alOn" hidden>Turn on alerts</button><button class="btn primary" id="alCopy" hidden>Copy the code</button>
+      <button class="btn" id="alShow" hidden>Show the code</button><button class="btn" id="alOff" hidden>Turn off</button></div>
+  </section>
   <section class="card" id="egCard">
     <h2>Endgame</h2>
     <p style="margin:0 0 10px">Conquerors of Wraeclast: the castle war, Hunting Grounds, Bloodforged modifiers and their prices, and what to do with your farm build.</p>
@@ -166,7 +175,7 @@ footer a { color: var(--cyan); text-decoration: none; }
     <h2 id="workTitle">Workers</h2>
     <div id="workers"></div>
   </section>
-  <section class="card" id="quickCard" hidden>
+  <section class="card" id="quickCard" style="overflow-x:auto" hidden>
     <h2>Quick pass: best builds</h2>
     <table class="tbl" id="quick"></table>
   </section>
@@ -451,6 +460,55 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; $("in
 $("installBtn").onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $("install").style.display = "none"; };
 addEventListener("appinstalled", () => { $("install").style.display = "none"; });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/poe2/sw.js", { scope: "/poe2/" }).catch(() => {});
+
+/* ---- run alerts (APP-20): your PC sends a push when a run finishes ---- */
+const PUSH_KEY = "BLogTOtDENruUdWlrnuGisOH4NVI1DaBc5fDGwZWVt1ZSGTjRAS7x5b88OwMLmaAVUR1BfSiWhyE2TOUxTamv9w";
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+function alertCode(sub) {
+  const j = { e: sub.endpoint, p: b64u(sub.getKey("p256dh")), a: b64u(sub.getKey("auth")) };
+  return "PUSH1." + b64u(new TextEncoder().encode(JSON.stringify(j)));
+}
+function showAlerts(sub, code) {
+  $("alertCard").hidden = false;
+  const blocked = Notification.permission === "denied";
+  $("alOn").hidden = !!sub || blocked; $("alOff").hidden = !sub; $("alCopy").hidden = !(sub && code); $("alShow").hidden = !(sub && !code);
+  $("alPair").hidden = !(sub && code);
+  if (sub && code) $("alCode").value = alertCode(sub);
+  $("alState").textContent = blocked ? "Notifications are blocked for this app. Allow them in your phone's settings for this app, then open it again."
+    : !sub ? "Get a notification when a run finishes. Your PC sends it, even when this app is closed."
+    : code ? "One last step, only once: copy this code and paste it to Claude, so your PC knows this phone."
+    : "On for this phone. Your PC sends a notification when a run finishes.";
+}
+async function initAlerts() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  const reg = await navigator.serviceWorker.ready;
+  let paired = false; try { paired = localStorage.getItem("poe2-alert-copied") === PUSH_KEY; } catch (e) {}
+  showAlerts(await reg.pushManager.getSubscription(), !paired);
+  $("alOn").onclick = async () => {
+    $("alOn").disabled = true;
+    try {
+      if (await Notification.requestPermission() === "granted") {
+        const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe();
+        showAlerts(await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(PUSH_KEY) }), true);
+      } else showAlerts(null, false);
+    } catch (e) { $("alState").textContent = "Couldn't turn alerts on: " + e.message; }
+    $("alOn").disabled = false;
+  };
+  $("alCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("alCode").value); }
+    catch (e) { $("alCode").focus(); $("alCode").select(); document.execCommand("copy"); }
+    try { localStorage.setItem("poe2-alert-copied", PUSH_KEY); } catch (e) {}
+    $("alCopy").textContent = "Copied"; setTimeout(() => { $("alCopy").textContent = "Copy the code"; }, 2500);
+  };
+  $("alShow").onclick = async () => showAlerts(await reg.pushManager.getSubscription(), true);
+  $("alOff").onclick = async () => {
+    const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe();
+    try { localStorage.removeItem("poe2-alert-copied"); } catch (e) {}
+    showAlerts(null, false);
+  };
+}
+initAlerts().catch(() => {});
 
 /* ---- your PC: the phone link (APP-03) ---- */
 const API = "https://api.github.com/repos/amanering-max/amanering-max.github.io/contents/";
